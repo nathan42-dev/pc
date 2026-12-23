@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC secours</title>
+<meta name="claude:search" content="Jeu de simulation du poste de commandement des secours d'un parc de spectacles, inspiré du Puy du Fou. On répond aux secouristes et à la sécurité à la radio, on tient le tableau des positions, on ouvre les interventions avec identité et bilan, et on engage le secouriste le plus proche sur la carte. Interface de main courante, verte et blanche, dans l'esprit d'un jeu de régulation des secours.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Semi+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="menu" data-v="r">
+  <header id="ban"><h1>PC secours</h1><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse"><button data-v="0" aria-label="Pause">II</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><span id="res" class="n"></span><span class="dim lb pt" id="eIA"></span><span class="r d"><button id="bvo">Voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button></span></header>
+  <section id="radio" aria-label="Radio"><div id="file"></div><div id="canaux" role="group" aria-label="Canaux"></div><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
+    <form id="dit"><input id="txt" autocomplete="off" placeholder="« Nathan pour le PC »" aria-label="Message radio"><button type="button" id="mic" hidden title="Maintenir pour parler (ou barre Espace)">Alternat</button><button class="vert">Émettre</button></form></section>
+  <main id="carte"><canvas id="cv" aria-label="Carte du parc"></canvas><div id="src">© les contributeurs d’OpenStreetMap</div><div id="zo"><button data-z="1.4" aria-label="Zoom avant">+</button><button data-z=".71" aria-label="Zoom arrière">−</button><button data-z="0" aria-label="Tout le parc">◻</button></div><div id="bul" hidden></div><div id="not" hidden></div></main>
+  <aside id="cond" aria-label="Conduite"><nav id="tabs"><button data-t="int" class="s">Interventions</button><button data-t="tab">Tableau</button><button data-t="pro">Programme</button><button data-t="mc">Main courante</button></nav><div class="pan" id="pan"></div></aside>
+  <nav id="onglets"><button data-v="r" class="s">Radio</button><button data-v="i">Conduite</button><button data-v="c">Carte</button></nav>
+</div>
+<div id="inf" role="status" hidden></div>
+<div class="voile" id="menu"><div class="bte">
+  <div><h1>PC secours</h1><p style="font-size:17px;margin-top:8px">Vous tenez le poste de commandement du parc : la radio, le tableau des positions et les interventions.</p></div>
+  <div class="g2"><label>Programme<select id="oP"></select></label><label>Service<select id="oH"><option value="10-14">Matin, 10 h à 14 h</option><option value="13.5-19.5">Après-midi, 13 h 30 à 19 h 30</option><option value="10-19.5" selected>Journée, 10 h à 19 h 30</option></select></label>
+  <label>Activité<select id="oI"><option value="calme">Calme</option><option value="normal" selected>Normale</option><option value="charge">Forte affluence</option><option value="crise">Journée noire</option></select></label><label>Carrière<span id="car" style="color:var(--ink);padding:8px 0"></span></label></div>
+  <div><label class="co"><input type="checkbox" id="oA">Mode assisté : le tableau se met à jour tout seul</label><label class="co"><input type="checkbox" id="oG">Afficher aussi la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix à la radio</label></div>
+  <button class="pri" id="go" style="font-size:21px;padding:13px">Prendre le service</button><button id="mreg">Réglages : équipe, horaires, IA, carte</button>
+  <p class="pt dim">Jeu personnel non officiel, sans lien avec le Puy du Fou. Personnes et incidents fictifs. Il ne remplace ni vos protocoles ni une formation.</p>
+</div></div>
+<div class="voile" id="reg" hidden><div class="bte" id="regC"></div></div>
+<div class="voile" id="rap" hidden><div class="bte" id="rapC"></div></div>
+<script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/interface.js"></script>
+</body>
+</html>
