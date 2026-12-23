@@ -32,9 +32,34 @@ const IA = {
     try {
       if (this.s) return (await this.s(p, { modelTier: 'default', cache: false })).text;
       const c = AbortSignal.timeout(25000);
-      if (this.r.mode === 'claude') { const q = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: c, headers: { 'content-type': 'application/json', 'x-api-key': this.r.cle, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: this.r.modele || 'claude-haiku-5-5', max_tokens: 500, messages: [{ role: 'user', content: p }] }) }); if (!q.ok) throw new Error('Claude ' + q.status); return (await q.json()).content.filter(b => b.type === 'text').map(b => b.text).join(''); }
-      const q = await fetch(this.r.url.replace(/\/$/, '') + '/api/chat', { method: 'POST', signal: c, body: JSON.stringify({ model: this.r.modele || 'mistral', stream: false, messages: [{ role: 'user', content: p }] }) }); if (!q.ok) throw new Error('Ollama ' + q.status); return (await q.json()).message.content;
-    } catch (e) { this.off = Date.now() + 60000; this.err = e.message || e.code || 'erreur'; majIA(); return null; }
+      if (this.r.mode === 'claude') { const q = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: c, headers: { 'content-type': 'application/json', 'x-api-key': this.r.cle, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: this.r.modele || 'claude-haiku-5-5', max_tokens: 500, messages: [{ role: 'user', content: p }] }) }); if (!q.ok) throw new Error('Claude ' + q.status); this.ok = 1; majIA(); return (await q.json()).content.filter(b => b.type === 'text').map(b => b.text).join(''); }
+      return await this.ollama([{ role: 'user', content: p }]);
+    } catch (e) { this.ok = 0; this.off = Date.now() + 15000; this.err = this.clair(e); majIA(); return null; }
+  },
+  base() { return (this.r.url || 'http://localhost:11434').trim().replace(/\/+$/, ''); },
+  clair(e) { return e.name === 'TimeoutError' ? 'l’IA met trop de temps à répondre' : e.fr || (e.message || e.code || 'erreur inconnue'); },
+  // Un refus d'Ollama et un Ollama éteint donnent la même erreur au navigateur : un second appel permet de les distinguer
+  async joindre(chemin, o = {}) {
+    try { return await fetch(this.base() + chemin, o); } catch (e) {
+      if (e.name === 'TimeoutError') throw e;
+      const vit = await fetch(this.base() + '/', { mode: 'no-cors', signal: AbortSignal.timeout(5000) }).then(() => 1, () => 0), or = location.origin === 'null' || location.protocol === 'file:' ? 'null' : location.origin;
+      throw Object.assign(new Error(), { fr: vit ? `Ollama tourne mais refuse ce site. OLLAMA_ORIGINS doit valoir exactement ${or}, puis il faut quitter et relancer Ollama` : 'Ollama est injoignable. Vérifiez qu’il est lancé, et que le navigateur autorise ce site à accéder au réseau local' });
+    }
+  },
+  async modeles() { const q = await this.joindre('/api/tags', { signal: AbortSignal.timeout(8000) }); if (q.status === 403) throw Object.assign(new Error(), { fr: `Ollama refuse ce site. OLLAMA_ORIGINS doit valoir exactement ${location.origin}, puis il faut quitter et relancer Ollama` }); if (!q.ok) throw new Error('Ollama ' + q.status); return ((await q.json()).models || []).map(m => m.name); },
+  async ollama(messages) {
+    let m = this.r.modele; if (!m) { const l = await this.modeles(); if (!l.length) throw Object.assign(new Error(), { fr: 'aucun modèle installé. Tapez : ollama pull mistral-nemo' }); m = this.r.modele = l[0]; }
+    // le premier appel charge le modèle en mémoire, ce qui peut prendre plus d'une minute
+    const q = await this.joindre('/api/chat', { method: 'POST', signal: AbortSignal.timeout(180000), body: JSON.stringify({ model: m, stream: false, keep_alive: '30m', messages }) });
+    if (q.status === 404) throw Object.assign(new Error(), { fr: `le modèle « ${m} » n’est pas installé. Tapez : ollama pull ${m}` }); if (!q.ok) throw new Error('Ollama ' + q.status + ' ' + ((await q.json().catch(() => ({}))).error || '')); this.ok = 1; majIA(); return (await q.json()).message?.content || '';
+  },
+  chauffer() { if (!this.s && this.r.mode === 'ollama') this.ollama([]).catch(e => { this.err = this.clair(e); this.off = Date.now() + 15000; majIA(); }); },
+  async tester() {
+    try {
+      if (!this.s && this.r.mode === 'aucune') return [0, 'Choisissez d’abord un moteur.'];
+      if (!this.s && this.r.mode === 'ollama' && this.r.modele) { const l = await this.modeles(); if (!l.some(x => x === this.r.modele || x === this.r.modele + ':latest')) return [0, l.length ? `Ollama répond, mais « ${this.r.modele} » n’est pas installé. Modèles présents : ${l.join(', ')}.` : 'Ollama répond, mais aucun modèle n’est installé. Tapez : ollama pull mistral-nemo']; }
+      this.off = 0; const t = Date.now(), r = await this.demander('Réponds seulement : Reçu cinq sur cinq.'); return r ? [1, `IA connectée. Réponse en ${Math.max(1, Math.round((Date.now() - t) / 1000))} s : ${r.trim().slice(0, 80)}`] : [0, 'Échec : ' + this.err + '.'];
+    } catch (e) { return [0, 'Échec : ' + this.clair(e) + '.']; }
   },
   // Question libre de l'opérateur à un agent
   async radio(a, txt, faits) { const r = await this.demander(`Jeu de simulation du PC secours d'un parc de spectacles. Tu es ${a.nom}, ${a.role === 'sec' ? 'secouriste' : 'agent de sécurité'}, et tu réponds à la radio au PC.\nCe que tu sais : ${faits}\nLe PC dit : « ${txt} »\nRéponds en français, une ou deux phrases radio courtes et naturelles. Si l'information n'est pas dans ce que tu sais, dis que tu vérifies ou que tu ne sais pas. N'invente ni constante, ni identité, ni aggravation. Pas de guillemets.`); return r && r.replace(/\*/g, '').trim().slice(0, 400); },
