@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <title>PC secours</title>
-<meta name="claude:search" content="Jeu de simulation du poste de commandement des secours d'un parc de spectacles, inspiré du Puy du Fou. On répond aux secouristes et à la sécurité à la radio, on tient le tableau des positions, on ouvre les interventions avec identité et bilan, et on engage le secouriste le plus proche sur la carte. Interface de main courante, verte et blanche, dans l'esprit d'un jeu de régulation des secours.">
+<meta name="claude:search" content="Simulation du poste de commandement des secours d'un parc de spectacles, inspirée du Puy du Fou. On suit les secouristes et la sécurité à la radio, on gère les canaux, on ouvre des fiches d'intervention avec identité et bilan, on engage les équipes sur la carte et on surveille les lieux par caméra. Interface sobre de main courante avec compte rendu de service, proche d'un logiciel de régulation des secours.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Semi+Condensed:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="app" class="menu" data-v="r">
-  <header id="ban"><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse du temps"><button data-v="0">Pause</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><span id="res" class="n"></span><button id="bplus">Menu</button>
-    <div id="plus" hidden><button id="baide">Comment jouer</button><button id="bvo">Couper les voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button><span class="pt" id="eIA"></span></div></header>
+<div id="app" class="menu" data-v="r" data-cen="carte">
+  <header id="ban"><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse du temps"><button data-v="0">Pause</button><button data-v="0.25" title="Temps réel">×1</button><button data-v="1">×4</button><button data-v="2">×8</button><button data-v="4">×16</button></div><span id="res" class="n"></span><button id="bplus">Menu</button>
+    <div id="plus" hidden><button id="baide">Mode d’emploi</button><button id="bvo">Couper les voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button><span class="pt" id="eIA"></span></div></header>
   <div id="faire" role="status"></div>
-  <nav id="nav"><button data-v="r">Radio</button><button data-v="int">Interventions</button><button data-v="eq">Équipe</button><button data-v="c">Carte</button><button data-v="pro">Spectacles</button><button data-v="mc">Journal</button></nav>
-  <section id="radio" aria-label="Radio"><div id="file"></div><label class="can" style="display:flex">Canal <select id="canal"></select></label><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
+  <nav id="nav"><button data-v="r">Radio</button><button data-v="int">Interventions</button><button data-v="eq">Équipe</button><button data-v="c">Carte</button><button data-v="v">Caméras</button><button data-v="pro">Spectacles</button><button data-v="mc">Journal</button></nav>
+  <section id="radio" aria-label="Radio"><div id="file"></div><label class="can" style="display:flex">Canal <select id="canal"></select><span id="cinfo"></span></label><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
     <form id="dit"><input id="txt" autocomplete="off" placeholder="Écrire à la radio" aria-label="Message radio"><button type="button" id="mic" hidden title="Maintenez pour parler (ou barre Espace)">Parler</button><button class="vert">Envoyer</button></form></section>
-  <main id="carte"><canvas id="cv" aria-label="Carte du parc"></canvas><div id="src"><span class="lg"><i style="background:#1d6b45"></i>Spectacle couvert</span><span class="lg"><i style="background:#c4122f"></i>Joue sans secouriste</span><span class="lg"><i style="background:#c77a12"></i>Bientôt</span><span>© contributeurs OpenStreetMap</span></div><div id="zo"><button data-z="1.4" aria-label="Zoom avant">+</button><button data-z=".71" aria-label="Zoom arrière">−</button><button data-z="0" aria-label="Tout le parc">◻</button></div><div id="bul" hidden></div><div id="not" hidden></div></main>
+  <main id="carte"><canvas id="cv" aria-label="Carte du parc"></canvas><div id="src"><span class="lg"><i style="background:#1d6b45"></i>Spectacle couvert</span><span class="lg"><i style="background:#c4122f"></i>Joue sans secouriste</span><span class="lg"><i style="background:#c77a12"></i>Bientôt</span><span>© contributeurs OpenStreetMap</span></div><div id="zo"><button data-z="1.4" aria-label="Zoom avant">+</button><button data-z=".71" aria-label="Zoom arrière">−</button><button data-z="0" aria-label="Tout le parc">◻</button></div><div id="cam"><div class="cb"><select id="csl" aria-label="Caméra"></select><button data-cm="g" aria-label="Tourner à gauche">◀</button><button data-cm="d" aria-label="Tourner à droite">▶</button><button data-cm="+" aria-label="Zoom avant">+</button><button data-cm="-" aria-label="Zoom arrière">−</button><button data-cm="0">Centrer</button></div><canvas id="cgr" aria-label="Image de la caméra"></canvas><div id="cpt"></div></div><div id="cen" role="group" aria-label="Affichage central"><button data-cen="carte">Carte</button><button data-cen="cam">Caméras</button></div><div id="bul" hidden></div><div id="not" hidden></div></main>
   <aside id="cond" aria-label="Conduite"><nav id="tabs"><button data-t="int">Interventions</button><button data-t="eq">Équipe</button><button data-t="pro">Spectacles</button><button data-t="mc">Journal</button></nav><div class="pan" id="pan"></div></aside>
 </div>
 <div id="inf" role="status" hidden></div>
 <div class="voile" id="menu"><div class="bte">
-  <div><h1>PC secours</h1><p style="font-size:17px;margin-top:8px">Répondez à la radio, suivez votre équipe, envoyez le bon secouriste.</p></div>
+  <div><h1>PC secours</h1><p style="font-size:17px;margin-top:8px">Simulation du poste de commandement : radio, suivi des équipes, interventions et vidéosurveillance.</p></div>
   <div class="g2"><label>Programme<select id="oP"></select></label><label>Service<select id="oH"><option value="10-14">Matin, 10 h à 14 h</option><option value="13.5-19.5">Après-midi, 13 h 30 à 19 h 30</option><option value="10-19.5" selected>Journée, 10 h à 19 h 30</option></select></label>
-  <label>Activité<select id="oI"><option value="calme">Calme</option><option value="normal" selected>Normale</option><option value="charge">Forte affluence</option><option value="crise">Journée noire</option></select></label><label>Carrière<span id="car" style="color:var(--ink);padding:8px 0"></span></label></div>
-  <div><label class="co"><input type="checkbox" id="oA">Mode facile : les positions se notent toutes seules</label><label class="co"><input type="checkbox" id="oG">Voir la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix</label></div>
-  <button class="pri" id="go" style="font-size:21px;padding:13px">Prendre le service</button><div class="g2"><button id="maide">Comment jouer</button><button id="mreg">Réglages</button></div>
-  <p class="pt dim">Jeu personnel non officiel, sans lien avec le Puy du Fou. Personnes et incidents fictifs. Il ne remplace ni vos protocoles ni une formation.</p>
+  <label>Interventions de secours<select id="fMed"></select></label><label>Interventions de sécurité<select id="fSecu"></select></label></div>
+  <div><label class="co"><input type="checkbox" id="oA">Tableau mis à jour automatiquement</label><label class="co"><input type="checkbox" id="oG">Voir la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix</label></div>
+  <button class="pri" id="go" style="font-size:21px;padding:13px">Démarrer la simulation</button><div class="g2"><button id="maide">Mode d’emploi</button><button id="mreg">Réglages</button></div>
+  <p class="pt dim">Simulation personnelle non officielle. Personnes, incidents et emplacements de caméras fictifs. Elle ne remplace ni les protocoles ni une formation.</p>
 </div></div>
 <div class="voile" id="reg" hidden><div class="bte" id="regC"></div></div>
 <div class="voile" id="rap" hidden><div class="bte" id="rapC"></div></div>
-<div class="voile" id="aide" hidden><div class="bte"><h1 style="font-size:36px;line-height:1.05">Comment jouer</h1><p>La bande de couleur en haut vous dit toujours quoi faire ensuite. Suivez-la et vous ne serez jamais perdu.</p><ol>
-<li><div><b>Répondez à la radio</b><br>Un secouriste appelle, vous écoutez, vous dites « Bien reçu ».</div></li>
-<li><div><b>Notez où il est</b><br>Au PC, en route ou en poste. La carte montre ce que vous avez noté. Une fois parti, il écoute le canal de son spectacle.</div></li>
-<li><div><b>Une victime : ouvrez une fiche</b><br>Elle avance en cinq étapes : le lieu, qui envoyer, l’identité et le bilan, la suite, puis la clôture.</div></li>
-<li><div><b>Gardez les spectacles couverts</b><br>Si vous déplacez un secouriste, pensez à en envoyer un autre à sa place.</div></li></ol><button class="gros vert" id="afin">C’est compris</button></div></div>
-<script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/interface.js"></script>
+<div class="voile" id="aide" hidden><div class="bte"><h1 style="font-size:32px;line-height:1.1">Mode d’emploi</h1><ol>
+<li><div><b>Suivi des équipes</b><br>Chaque secouriste annonce ses déplacements. Notez son statut et sa position : la carte affiche votre tableau, pas la réalité.</div></li>
+<li><div><b>Canaux radio</b><br>Les placeurs écoutent le canal de leur spectacle. Appelez-y le secouriste, puis poursuivez sur Secours, réservé aux secouristes. Vous pouvez demander à chacun de changer de canal.</div></li>
+<li><div><b>Interventions</b><br>Ouvrez une fiche, engagez le secouriste le plus proche, notez l’identité et le bilan, décidez de l’orientation, puis clôturez.</div></li>
+<li><div><b>Caméras</b><br>Elles montrent ce qui se passe réellement : arrivée du secouriste, foule, ambulance. Une fiche ouvre directement la caméra la plus proche.</div></li>
+<li><div><b>Compte rendu</b><br>En fin de service, il donne les délais, la conformité de chaque intervention et la main courante.</div></li></ol><button class="gros vert" id="afin">Fermer</button></div></div>
+<script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/decors.js"></script><script src="js/cameras.js"></script><script src="js/interface.js"></script>
 </body>
 </html>

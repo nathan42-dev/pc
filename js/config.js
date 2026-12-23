@@ -53,3 +53,9 @@ const PROGRAMMES = {
 // Équipe fictive par défaut. Un secouriste par spectacle, dans l'ordre du programme.
 const EQUIPE = { secouristes: ['Nathan', 'Léa', 'Hugo', 'Manon', 'Bastien', 'Chloé', 'Romain', 'Élise'], securite: ['Marc', 'Sonia', 'Yann', 'Karim', 'Julie'] };
 const POSTES_SECU = ['entree', 'bourg', 'roseraie', 'cite', 'popina'];
+// Lieux filmés (emplacements fictifs). Pas de caméra à l'infirmerie ni au PC. Le décor de chaque vue est indiqué à droite.
+const CAMERAS = {
+  mousquetaire: 'salle', panache: 'salle', mime: 'salle', lance: 'tribune', arthur: 'tribune', vikings: 'tribune', oiseaux: 'tribune', triomphe: 'tribune', mystere: 'tribune', noces: 'lac',
+  acces: 'route', entree: 'entree', bourg: 'village', village18: 'village', cite: 'village', fort: 'village', chateau: 'village', roseraie: 'parc', jets: 'parc', lafontaine: 'parc',
+  madelon: 'resto', orangerie: 'resto', mijoterie: 'resto', popina: 'resto', chaudron: 'resto', ventres: 'resto'
+};

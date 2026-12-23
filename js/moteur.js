@@ -29,65 +29,85 @@ function surChemin(P, l) { let i = 1; while (i < P.length - 1 && P[i].l < l) i++
 
 // ---------- Prise de service ----------
 function nouveauService(o) {
-  const P = PROGRAMMES[o.prog]; S = { o, P, t: o.h0 * 3600, t0: o.h0 * 3600, fin: o.h1 * 3600, vit: 1, ag: [], vrais: [], fiches: [], file: [], conv: null, canal: 'PC', journal: [], radio: [], reps: [], pts: 0, clos: [], couv: { ok: 0, tot: 0 }, tabOk: 0, tabN: 0, rates: 0 };
+  const P = PROGRAMMES[o.prog]; S = { o, P, t: o.h0 * 3600, t0: o.h0 * 3600, fin: o.h1 * 3600, vit: 1, ag: [], vrais: [], fiches: [], file: [], conv: null, canal: 'PC', journal: [], radio: [], reps: [], clos: [], couv: { ok: 0, tot: 0 }, tabOk: 0, tabN: 0, rates: 0, fuites: 0, prochPl: o.h0 * 3600 + 200 };
   Champ.c.clear(); const sp = Object.keys(P.s);
   for (const k of sp) for (const h of P.s[k][1].split(/[\s,;]+/)) { const m = h.match(/^(\d{1,2})[:h](\d{2})$/); if (m) S.reps.push({ k, t: m[1] * 3600 + m[2] * 60, d: P.s[k][0] * 60, ok: 0, n: 0 }); } S.reps.sort((a, b) => a.t - b.t);
   o.sec.slice(0, sp.length).forEach((n, i) => ajoutAg(n, 'sec', 'pc', sp[i], i)); o.secu.forEach((n, i) => ajoutAg(n, 'secu', POSTES_SECU[i % POSTES_SECU.length], null, i + 20));
   // début en cours de journée : chacun est déjà à sa place
   for (const a of S.ag) if (a.role === 'sec') { const b = blocs(a.titu).find(b => S.t >= b.d - 60 && S.t < b.f - 300); if (b) { placer(a, a.titu); a.etat = 'poste'; a.canal = a.titu; a.fait = b.d; a.tab = { etat: 'poste', lieu: a.titu, de: a.titu, canal: a.titu, t: S.t }; } }
-  S.prochain = S.t + ent(150, 330); S.prochSecu = S.t + ent(500, 1100); noter('PC', `Prise de service. ${S.ag.filter(a => a.role === 'sec').length} secouristes, ${o.secu.length} agents de sécurité. ${S.reps.length} représentations.`);
+  planifier('med', .5); planifier('secu', .6); noter('PC', `Prise de service. ${S.ag.filter(a => a.role === 'sec').length} secouristes, ${o.secu.length} agents de sécurité. ${S.reps.length} représentations.`);
 }
 function ajoutAg(nom, role, lieu, titu, idx) { const c = role === 'secu' ? 'SECU' : 'PC', a = { id: 'g' + UID++, nom, role, titu, idx, sx: /[ea]$/i.test(norm(nom)) && !/^(karim|nathan)$/i.test(nom) ? 'f' : 'h', etat: role === 'secu' ? 'libre' : 'pc', lieu, canal: c, chem: null, fait: 0, mission: null }; placer(a, lieu); a.tab = { etat: a.etat, lieu, de: lieu, canal: c, t: S.t }; S.ag.push(a); }
+// Fréquences choisies par l'opérateur : une intervention toutes les N minutes en moyenne, 0 = aucune
+function planifier(g, m = 1) { const f = +(g === 'med' ? S.o.fMed : S.o.fSecu), t = f ? S.t + f * 60 * m * (.55 + Math.random() * .9) : 1e12; if (g === 'med') S.prochain = t; else S.prochSecu = t; }
 const placer = (a, k) => { a.x = L(k).x; a.y = L(k).y; a.lieu = k; };
-const nomCanal = c => c === 'PC' ? 'PC secours' : c === 'SECU' ? 'Sécurité' : c === 'TEL' ? 'Téléphone' : court(c);
+const nomCanal = c => c === 'PC' ? 'Secours' : c === 'SECU' ? 'Sécurité' : c === 'TEL' ? 'Téléphone' : court(c);
 function blocs(k) { const l = S.reps.filter(r => r.k === k), B = []; for (const r of l) { const b = B.at(-1); if (b && r.t - b.f < 75 * 60) b.f = r.t + r.d + 240; else B.push({ d: r.t - 30 * 60, f: r.t + r.d + 240 }); } return B; }
 function noter(qui, x, cls = '') { S.journal.push({ t: S.t, qui, x, cls }); }
 function emettre(canal, de, x, moi, ag) { S.radio.push({ t: S.t, canal, de, x, moi }); if (S.radio.length > 400) S.radio.shift(); if (moi) Son.emet(); else { Son.souffle(.14); if (ag) Voix.dire(x, ag.idx, ag.sx); } }
 
+// ---------- Canaux ----------
+// Les placeurs écoutent aussi le canal d'un spectacle. Le canal « Secours » est réservé aux secouristes.
+const partage = c => !['PC', 'SECU', 'TEL'].includes(c);
+function setCanal(a, c, ok = 1) { a.canal = c; if (ok) a.tab.canal = c; }
+const domicile = a => a.role === 'secu' ? 'SECU' : a.chem && a.apres === 'poste' ? a.dest : a.etat === 'poste' ? a.lieu : 'PC';
+function bascule(a, vers, suite, muet) {
+  if (!muet) emettre(a.canal, a.nom, `Bien reçu, je passe sur le canal ${nomCanal(vers)}.`, 0, a); const v = S.conv; if (v) v.et = 'attente';
+  setTimeout(() => { if (!S) return; setCanal(a, vers); if (S.conv === v) { S.canal = vers; if (v?.call) v.call.canal = vers; } emettre(vers, a.nom, `${a.nom} sur ${nomCanal(vers)}, à l’écoute.`, 0, a); noter(a.nom, `Passe sur le canal ${nomCanal(vers)}.`); if (S.conv === v && suite) setTimeout(() => { if (S.conv === v) suite(); UI.tout(); }, 500); UI.tout(); }, 1300); UI.tout();
+}
+function surPartage(a, suite) { const v = S.conv; if (!(a.role === 'sec' && partage(a.canal))) return suite(); if (S.o.bascule === 'auto') { bascule(a, 'PC', suite); } else { v.et = 'partage'; v.suite = suite; UI.tout(); } }
+function choixPartage(sec) { const v = S.conv; if (!v?.suite) return; const f = v.suite; v.suite = null; if (sec) { emettre(v.ag.canal, 'PC', `${v.ag.nom}, passez sur le canal Secours.`, 1); setTimeout(() => { if (S?.conv === v) bascule(v.ag, 'PC', f); }, 700); v.et = 'attente'; UI.tout(); } else { S.fuites++; noter('PC', `Échange sur une victime maintenu sur le canal ${nomCanal(v.ag.canal)}, partagé avec les placeurs.`, 'al'); f(); UI.tout(); } }
+
 // ---------- File d'appels entrants ----------
-function appelAg(a, sujet, texte, o = {}) { if (S.conv?.ag === a && S.conv.et === 'fini') S.conv = null; if (S.file.some(f => f.ag === a) || S.conv?.ag === a) { if (['poste', 'pc'].includes(sujet)) a.todo = [sujet, texte, o]; return false; } a.todo = null; const c = { id: 'c' + UID++, ag: a, canal: a.canal, sujet, texte, t: S.t, rel: 0, ...o }; S.file.push(c); a.attend = c.id; Son.appel(); S.radio.push({ t: S.t, canal: a.canal, de: a.nom, x: `PC pour ${a.nom}.` }); UI.sale = 1; return true; }
+function appelAg(a, sujet, texte, o = {}) { if (S.conv?.ag === a && S.conv.et === 'fini') finConv(); if (S.file.some(f => f.ag === a) || S.conv?.ag === a) { if (['poste', 'pc'].includes(sujet)) a.todo = [sujet, texte, o]; return false; } a.todo = null; const c = { id: 'c' + UID++, ag: a, canal: a.canal, sujet, texte, t: S.t, rel: 0, ...o }; S.file.push(c); a.attend = c.id; Son.appel(); S.radio.push({ t: S.t, canal: a.canal, de: a.nom, x: `PC pour ${a.nom}.` }); UI.sale = 1; return true; }
 function appelTel(de, texte, o = {}) { S.file.push({ id: 'c' + UID++, tel: de, canal: 'TEL', texte, t: S.t, rel: 0, ...o }); Son.tel(); UI.sale = 1; }
 function repondre(id) {
-  const c = S.file.find(f => f.id === id); if (!c) return; if (S.conv) finConv(); S.file = S.file.filter(f => f !== c); S.canal = c.canal; S.dt = (S.dt || 0) + S.t - c.t; S.dn = (S.dn || 0) + 1; S.conv = { ag: c.ag, call: c, et: 'dit', tel: c.tel };
-  if (c.ag) { c.ag.attend = 0; emettre(c.canal, 'PC', `${c.ag.nom} pour le PC, parlez.`, 1); } else emettre('TEL', 'PC', 'PC secours, j’écoute.', 1);
-  setTimeout(() => { if (S.conv?.call === c) { emettre(c.canal, c.ag?.nom || c.tel, c.texte, 0, c.ag || { idx: 7, sx: 'f' }); c.dit = 1; UI.tout(); } }, 700); UI.tout();
+  const c = S.file.find(f => f.id === id); if (!c) return; if (S.conv) finConv(); S.file = S.file.filter(f => f !== c); S.canal = c.canal; S.dt = (S.dt || 0) + S.t - c.t; S.dn = (S.dn || 0) + 1; const v = S.conv = { ag: c.ag, call: c, et: 'dit', tel: c.tel }, a = c.ag;
+  const parle = () => { emettre(c.canal, a?.nom || c.tel, c.texte, 0, a || { idx: 7, sx: 'f' }); c.dit = 1; v.et = 'dit'; UI.tout(); };
+  if (a) a.attend = 0; const conf = a?.role === 'sec' && partage(c.canal) && ['inter', 'bilan', 'attente', 'fin'].includes(c.sujet);
+  emettre(c.canal, 'PC', a ? (conf && S.o.bascule === 'auto' ? `${a.nom} pour le PC, passez sur le canal Secours.` : `${a.nom} pour le PC, parlez.`) : c.canal === 'TEL' ? 'PC secours, j’écoute.' : 'PC secours, parlez.', 1);
+  setTimeout(() => { if (S?.conv !== v) return; if (conf) { if (S.o.bascule !== 'auto') emettre(c.canal, a.nom, 'J’ai une information au sujet d’une victime. Quel canal ?', 0, a); surPartage(a, parle); } else parle(); }, 700); UI.tout();
 }
 function acquitter(neg) {
   const v = S.conv, c = v?.call; if (!c || c.ack) return; c.ack = 1; if (neg) { emettre(c.canal, 'PC', 'Négatif, restez en poste, je vous rappelle.', 1); c.non?.(); }
-  else { emettre(c.canal, 'PC', c.ag ? `Bien reçu ${c.ag.nom}.` : c.info ? 'Bien reçu, je m’en occupe.' : 'Bien reçu, j’envoie quelqu’un.', 1); c.oui?.(); }
+  else { emettre(c.canal, 'PC', c.ag ? `Bien reçu ${c.ag.nom}.` : partage(c.canal) ? 'Bien reçu, je déclenche un secouriste.' : c.info ? 'Bien reçu, je m’en occupe.' : 'Bien reçu, j’envoie quelqu’un.', 1); c.oui?.(); }
   if (S.o.assiste && c.tabl && !neg) { noterTab(c.ag, c.tabl); } v.et = c.bilan ? 'orient' : 'fini'; UI.tout();
 }
-function finConv() { const c = S.conv?.call; if (c && !c.ack) { if (c.dit) { c.ack = 1; c.oui?.(); } else { S.file.unshift(c); if (c.ag) c.ag.attend = c.id; } } S.conv = null; UI.sale = 1; }
+function finConv() { const c = S.conv?.call; if (c && !c.ack) { if (c.dit) { c.ack = 1; c.oui?.(); } else { S.file.unshift(c); if (c.ag) { c.ag.attend = c.id; c.canal = c.ag.canal; } } } const a = S.conv?.ag; S.conv = null; if (a && a.role === 'sec' && a.canal === 'PC' && !a.reste && !(a.etat === 'inter' && a.vr && !a.vr.fini) && domicile(a) !== 'PC') { emettre('PC', a.nom, `Je repasse sur le canal ${nomCanal(domicile(a))}.`); setCanal(a, domicile(a)); } UI.sale = 1; }
 function repeter() { const c = S.conv?.call; if (c) { emettre(c.canal, 'PC', 'Répétez.', 1); emettre(c.canal, c.ag?.nom || c.tel, 'Je répète. ' + c.texte, 0, c.ag || { idx: 7, sx: 'f' }); UI.tout(); } }
 
 // ---------- Appels sortants ----------
 const surCanal = (a, canal) => a.canal === canal;
 function contacter(a, canal = a.tab.canal, suite) {
-  const w = S.file.find(f => f.ag === a); if (w && w.canal === canal && !suite) return repondre(w.id); if (S.conv) finConv(); S.canal = canal; emettre(canal, 'PC', `${a.nom} pour le PC.`, 1); UI.tout();
-  const v = S.conv = { ag: a, et: 'attente', canal }; setTimeout(() => { if (S.conv !== v) return; if (!surCanal(a, canal)) { emettre(canal, '…', 'Aucune réponse sur ce canal.'); noter(a.nom, `Appelé sur le canal ${nomCanal(canal)}, sans réponse.`, 'al'); S.conv = null; S.rates++; UI.tout(); return; } emettre(canal, a.nom, `${a.nom}, j’écoute.`, 0, a); v.et = 'libre'; if (suite) setTimeout(() => { if (S.conv === v) suite(); }, 750); UI.tout(); }, 850);
+  const w = S.file.find(f => f.ag === a); if (w && w.canal === canal && !suite) return repondre(w.id); if (S.conv) { if (S.conv.ag === a && a.canal === 'PC') canal = 'PC'; finConv(); if (a.canal === a.tab.canal && canal !== a.canal && !w) canal = a.canal; } S.canal = canal; emettre(canal, 'PC', `${a.nom} pour le PC.`, 1); UI.tout();
+  const v = S.conv = { ag: a, et: 'attente', canal }; setTimeout(() => { if (S.conv !== v) return; if (!surCanal(a, canal)) { emettre(canal, '…', 'Aucune réponse sur ce canal.'); noter(a.nom, `Appelé sur le canal ${nomCanal(canal)}, sans réponse.`, 'al'); S.conv = null; S.rates++; UI.tout(); return; } const ok = () => { v.et = 'libre'; if (suite) setTimeout(() => { if (S.conv === v) suite(); }, 600); UI.tout(); };
+    if (a.role === 'sec' && partage(canal)) { if (S.o.bascule === 'auto') { emettre(canal, a.nom, `${a.nom}, j’écoute. Je passe sur le canal Secours.`, 0, a); bascule(a, 'PC', ok, 1); } else { emettre(canal, a.nom, `${a.nom}, j’écoute.`, 0, a); if (suite) surPartage(a, ok); else ok(); } } else { emettre(canal, a.nom, `${a.nom}, j’écoute.`, 0, a); ok(); } UI.tout(); }, 850);
 }
 const dit = (a, x) => emettre(a.canal, a.nom, x, 0, a), pcDit = (a, x) => emettre(S.canal, 'PC', x, 1);
+// Après un ordre accepté : le tableau attend la mise à jour correspondante
+function fait(t) { const v = S.conv; if (!v) return; v.et = 'fini'; v.tabl = t; if (S.o.assiste) noterTab(v.ag, t); }
 function engager(a, f) {
   if (!f || f.clos || !f.lieu) return; contacter(a, a.tab.canal, () => {
     pcDit(a, `Départ en intervention, ${L(f.lieu).n}. ${f.genre === 'secu' ? f.motif || 'Demande de sécurité' : (f.statut ? STATUT[f.statut] + ', ' + (MOTIFS[f.motif]?.toLowerCase() || 'motif à préciser') : MOTIFS[f.motif] || 'Motif à préciser')}.`);
     setTimeout(() => {
       if (a.etat === 'inter' && a.vr && !a.vr.fini) { dit(a, `Négatif, je suis déjà en intervention ${au(a.lieu)}.`); return UI.tout(); } if (a.gui) { dit(a, 'Négatif, je guide les secours.'); return UI.tout(); }
       const rep = a.etat === 'poste' && S.reps.find(r => r.k === a.lieu && S.t > r.t - 900 && S.t < r.t + r.d); S.file = S.file.filter(x => x.ag !== a); a.attend = 0; const min = Math.max(1, Math.round(Champ.metres(a, L(f.lieu)) / COURSE / 60));
-      dit(a, `Bien reçu, je pars. J’y suis dans ${min} minute${min > 1 ? 's' : ''}.${rep ? ` Attention, ${court(a.lieu)} n’a plus de secouriste.` : ''}`); partir(a, f.lieu, COURSE, 'inter'); a.fi = f.id; a.vr = f.vr; if (!f.eng.includes(a.id)) f.eng.push(a.id); f.tE ??= S.t; noter(a.nom, `Engagé sur l’intervention ${f.no}, ${L(f.lieu).n}.`); if (S.o.assiste) noterTab(a, { etat: 'inter', lieu: f.lieu }); UI.tout();
+      dit(a, `Bien reçu, je pars. J’y suis dans ${min} minute${min > 1 ? 's' : ''}.${rep ? ` Attention, ${court(a.lieu)} n’a plus de secouriste.` : ''}`); partir(a, f.lieu, COURSE, 'inter'); a.fi = f.id; a.vr = f.vr; if (!f.eng.includes(a.id)) f.eng.push(a.id); f.tE ??= S.t; noter(a.nom, `Engagé sur l’intervention ${f.no}, ${L(f.lieu).n}.`); fait({ etat: 'inter', lieu: f.lieu }); UI.tout();
     }, 900); UI.tout();
   });
 }
 function ordre(a, k, arg) {
   const v = S.conv; if (!v || v.ag !== a || v.et === 'attente') return;
+  if (k === 'canal') { const vers = arg || 'PC'; if (vers === a.canal) return UI.info(`${a.nom} est déjà sur ce canal.`); emettre(a.canal, 'PC', `${a.nom}, passez sur le canal ${nomCanal(vers)}.`, 1); a.reste = vers !== domicile(a); v.et = 'attente'; setTimeout(() => { if (S?.conv === v) bascule(a, vers, () => { v.et = 'libre'; }); }, 700); return UI.tout(); }
   if (k === 'pos') { pcDit(a, 'Votre position ?'); dit(a, phrasePos(a)); }
-  else if (k === 'couvrir') { pcDit(a, `Allez prendre le poste ${au(arg)}.`); if (a.etat === 'inter' && a.vr && !a.vr.fini) dit(a, 'Négatif, je suis en intervention.'); else if (a.role !== 'sec') dit(a, 'Je suis agent de sécurité, il vous faut un secouriste.'); else { dit(a, `Bien reçu, je pars pour ${L(arg).n} et je passe sur ce canal.`); a.mission = arg; a.canal = arg; partir(a, arg, MARCHE * 1.3, 'poste'); if (S.o.assiste) noterTab(a, { etat: 'route', lieu: arg, canal: arg }); } }
-  else if (k === 'pc') { pcDit(a, a.role === 'sec' ? 'Rentrez au PC.' : 'Reprenez votre secteur.'); if (a.etat === 'inter' && a.vr && !a.vr.fini) dit(a, 'Négatif, je suis en intervention.'); else { dit(a, 'Bien reçu.'); retour(a); } }
-  else if (k === 'guide') { pcDit(a, 'Allez à l’accès secours pour guider l’ambulance.'); if (a.vr && !a.vr.fini && a.etat === 'inter') dit(a, 'Négatif, je suis en intervention.'); else { dit(a, 'Bien reçu, j’y vais.'); a.gui = arg; a.vr = null; partir(a, 'acces', COURSE, 'libre'); const f = S.fiches.find(x => x.id === arg); if (f && !f.eng.includes(a.id)) f.eng.push(a.id); if (S.o.assiste) noterTab(a, { etat: 'route', lieu: 'acces' }); } }
+  else if (k === 'couvrir') { pcDit(a, `Allez prendre le poste ${au(arg)}.`); if (a.etat === 'inter' && a.vr && !a.vr.fini) dit(a, 'Négatif, je suis en intervention.'); else if (a.role !== 'sec') dit(a, 'Je suis agent de sécurité, il vous faut un secouriste.'); else { dit(a, `Bien reçu, je pars pour ${L(arg).n} et je passe sur ce canal.`); a.mission = arg; partir(a, arg, MARCHE * 1.3, 'poste'); if (S.o.bascule !== 'auto' && a.canal !== 'PC') setCanal(a, arg); fait({ etat: 'route', lieu: arg }); } }
+  else if (k === 'pc') { pcDit(a, a.role === 'sec' ? 'Rentrez au PC.' : 'Reprenez votre secteur.'); if (a.etat === 'inter' && a.vr && !a.vr.fini) dit(a, 'Négatif, je suis en intervention.'); else { dit(a, 'Bien reçu.'); retour(a); fait({ etat: 'route', lieu: a.dest }); } }
+  else if (k === 'guide') { pcDit(a, 'Allez à l’accès secours pour guider l’ambulance.'); if (a.vr && !a.vr.fini && a.etat === 'inter') dit(a, 'Négatif, je suis en intervention.'); else { dit(a, 'Bien reçu, j’y vais.'); a.gui = arg; a.vr = null; partir(a, 'acces', COURSE, 'libre'); fait({ etat: 'route', lieu: 'acces' }); const f = S.fiches.find(x => x.id === arg); if (f && !f.eng.includes(a.id)) f.eng.push(a.id); } }
   UI.tout();
 }
 const phrasePos = a => a.chem ? `Je suis en déplacement vers ${L(a.dest).n}, encore ${duree((a.chem.at(-1).l - a.pl) * METRE / a.vt)}.` : a.etat === 'inter' ? `En intervention ${au(a.lieu)}.` : `Je suis ${au(a.lieu)}.`;
 function partir(a, k, v, apres) { a.chem = Champ.chemin(a, L(k)); a.pl = 0; a.vt = v; a.dest = k; a.apres = apres; a.etat = apres === 'inter' ? 'inter' : 'route'; }
-function retour(a) { a.fi = a.vr = a.gui = null; if (a.role === 'secu') { partir(a, POSTES_SECU[(a.idx - 20) % POSTES_SECU.length], MARCHE, 'libre'); if (S.o.assiste) noterTab(a, { etat: 'route', lieu: a.dest }); return; } const s = a.mission || a.titu, b = blocs(s).find(b => S.t > b.d - 1200 && S.t < b.f - 300); if (b) { a.canal = s; partir(a, s, MARCHE, 'poste'); } else { a.mission = null; a.canal = 'PC'; partir(a, 'pc', MARCHE, 'pc'); } if (S.o.assiste) noterTab(a, { etat: 'route', lieu: a.dest, canal: a.canal }); }
+function retour(a) { a.fi = a.vr = a.gui = null; if (a.role === 'secu') { partir(a, POSTES_SECU[(a.idx - 20) % POSTES_SECU.length], MARCHE, 'libre'); if (S.o.assiste) noterTab(a, { etat: 'route', lieu: a.dest }); return; } const s = a.mission || a.titu, b = blocs(s).find(b => S.t > b.d - 1200 && S.t < b.f - 300); a.reste = 0; if (b) { partir(a, s, MARCHE, 'poste'); if (a.canal !== s && S.conv?.ag !== a) { emettre(a.canal, a.nom, `Je repasse sur le canal ${nomCanal(s)}.`); setCanal(a, s); } } else { a.mission = null; partir(a, 'pc', MARCHE, 'pc'); setCanal(a, 'PC'); } if (S.o.assiste) noterTab(a, { etat: 'route', lieu: a.dest }); }
 function noterTab(a, o) { const T = a.tab, p = posNotee(a); if ('lieu' in o && o.lieu !== T.lieu) { T.de = T.lieu; } a.tab = { ...T, ...o, t: S.t, px: p.x, py: p.y, ch: null }; UI.sale = 1; }
 // Position estimée d'après le tableau (le PC n'a pas de GPS)
 function posNotee(a) { const T = a.tab, l = L(T.lieu); if (T.etat !== 'route' && T.etat !== 'inter' || T.px === undefined) return { x: l.x, y: l.y }; T.ch ||= Champ.chemin({ x: T.px, y: T.py }, l); return surChemin(T.ch, (S.t - T.t) * (T.etat === 'inter' ? COURSE : MARCHE) / METRE); }
@@ -95,25 +115,28 @@ function posNotee(a) { const T = a.tab, l = L(T.lieu); if (T.etat !== 'route' &&
 // ---------- Interventions réelles ----------
 function creerVrai(lieu, sc, ag) { const v = victime(sc, lieu); if (v.age < 16 && sc.qui !== 'v') v.age = 24; const i = { id: 'v' + UID++, genre: 'med', sc, lieu, v, dit: accord(pick(sc.dit), v.sx), t0: S.t, et: 'attente', ag: [], ori: null }; S.vrais.push(i); if (IA.pret() && S.o.histoires) IA.histoire(i).then(x => { i.hist = x; }); return i; }
 function genererMed() {
+  if (Math.random() < .22 && alertePlaceur()) return;
   const h = S.t / 3600, sais = S.P.froid ? 'froid' : 'chaud', postes = S.ag.filter(a => a.role === 'sec' && a.etat === 'poste' && !a.attend && S.conv?.ag !== a); const auto = postes.length && Math.random() < .5, a = auto ? pick(postes) : null;
   const l = SCM.filter(s => (!s.saison || s.saison === sais && (sais === 'froid' || h > 11.5 && h < 18)) && (auto ? s.ou === 'spec' || s.ou === 'tout' : s.qui !== 'a' && s.ou !== 'spec') && !(S.dern || []).includes(s)); let t = 0; const c = l.map(s => [s, t += s.w * (s.g === 1 && S.t - S.t0 < 1500 ? .1 : 1)]), r = Math.random() * t, sc = c.find(x => x[1] >= r)[0]; (S.dern ||= []).push(sc); if (S.dern.length > 6) S.dern.shift();
   if (a) { const i = creerVrai(a.lieu, sc); i.auto = 1; i.ag.push(a.id); a.vr = i; a.etat = 'inter'; i.et = 'route'; i.tA = S.t + ent(60, 120); const go = () => { i.annonce = S.t; }; appelAg(a, 'inter', `Je pars en intervention ${au(a.lieu)}. ${quiDe(i.v)[0].toUpperCase() + quiDe(i.v).slice(1)} ${i.dit}.`, { vrai: i, oui: go, tabl: { etat: 'inter', lieu: a.lieu } }); return; }
   const cand = Object.keys(LIEUX).filter(k => sc.ou === 'resto' ? L(k).t === 'resto' : sc.ou === 'zone' ? L(k).t === 'zone' : ['zone', 'resto'].includes(L(k).t)); const k = pick(cand), i = creerVrai(k, sc); alerter(i, `${quiDe(i.v)[0].toUpperCase() + quiDe(i.v).slice(1)} ${i.dit}, ici ${au(k)}. Vous pouvez envoyer quelqu’un ?`);
 }
 function alerter(i, x) { const s = S.ag.filter(a => a.role === 'secu' && a.etat === 'libre' && !a.chem && !a.attend); if (s.length && Math.random() < .3) { const a = pick(s); appelAg(a, 'alerte', x, { vrai: i }); } else appelTel(L(i.lieu).t === 'resto' ? L(i.lieu).n : 'Accueil, ' + court(i.lieu), 'Bonjour. ' + x, { vrai: i }); }
+function alertePlaceur() { const R = S.reps.filter(r => S.t > r.t - 1500 && S.t < r.t + r.d); if (!R.length) return false; const k = pick(R).k, l = SCM.filter(s => s.qui === 'v' && ['spec', 'tout'].includes(s.ou) && !s.saison && !(S.dern || []).includes(s)), sc = pick(l.filter(s => s.g > 1)); (S.dern ||= []).push(sc); const i = creerVrai(k, sc); appelTel('Placeur ' + court(k), `Placeur ${court(k)} pour le PC. ${quiDe(i.v)[0].toUpperCase() + quiDe(i.v).slice(1)} ${i.dit}, ${pick(['tribune haute', 'tribune basse', 'à l’entrée des tribunes', 'dans la file d’attente'])}.`, { vrai: i, canal: k }); return true; }
+const PLACEURS = ['Tribune de gauche complète, orientez vers la droite.', 'Ouverture des portes.', 'Il reste une trentaine de places en haut.', 'Deux fauteuils roulants à placer en bas, je les accompagne.', 'Fin de l’installation, portes fermées.', 'Allée centrale dégagée.', 'On ouvre la sortie côté village.', 'La file d’attente arrive jusqu’au portique.'];
 function genererSecu() { let t = 0; const c = SCS.map(s => [s, t += s.w]), r = Math.random() * t, sc = c.find(x => x[1] >= r)[0], k = pick(Object.keys(LIEUX).filter(k => ['zone', 'resto', 'spec'].includes(L(k).t) && (L(k).t !== 'spec' || S.P.s[k]))); const i = { id: 'v' + UID++, genre: 'secu', sc, lieu: k, t0: S.t, et: 'attente', ag: [] }; S.vrais.push(i); appelTel(court(k), `Bonjour, ici ${L(k).n}. ${sc.dit({ p: pick(['Noé', 'Lina', 'Gabin', 'Jade']), a: ent(4, 9), v: pick(['manteau rouge', 'bonnet bleu', 'pull rayé', 'veste jaune']) })}`, { vrai: i }); }
 function arrivee(a) {
   const k = a.dest; placer(a, k); a.chem = null; a.etat = a.apres;
   if (a.apres === 'inter') { const f = S.fiches.find(x => x.id === a.fi), i = f?.vr; a.vr = i; if (f) f.tP ??= S.t; if (!i || i.lieu !== k || i.fini) { a.perdu = S.t + 50; return; } i.ag.push(a.id); dit(a, `PC pour ${a.nom}, je suis sur place, ${L(k).n}.`); noter(a.nom, `Sur place, ${L(k).n}.`); if (i.genre === 'secu') { if (a.role === 'secu') { i.et = 'place'; i.tA ??= S.t; i.tF ??= S.t + i.sc.du * 60 * (.7 + Math.random() * .5); } else if (i.et === 'attente') a.dem = 'C’est pour la sécurité, pas pour moi. Vous pouvez envoyer un agent ?'; } else if (a.role === 'sec') { if (i.et === 'attente') { i.et = 'place'; i.tA = S.t; i.tB = S.t + ent(70, 150); } else i.renf = 1; } else { i.secu = 1; if (i.et === 'attente') a.dem = 'La victime a besoin d’un secouriste, je sécurise en attendant.'; } if (a.dem) { dit(a, a.dem); a.dem = 0; } }
-  else if (a.apres === 'poste') { appelAg(a, 'poste', `Je suis en poste ${au(k)}, sur le canal ${court(k)}.`, { tabl: { etat: 'poste', lieu: k, canal: a.canal } }); }
-  else if (a.apres === 'pc') appelAg(a, 'pc', 'Je suis de retour au PC.', { tabl: { etat: 'pc', lieu: 'pc', canal: 'PC' } });
+  else if (a.apres === 'poste') { appelAg(a, 'poste', `Je suis en poste ${au(k)}, à l’écoute sur ce canal.`, { tabl: { etat: 'poste', lieu: k } }); }
+  else if (a.apres === 'pc') appelAg(a, 'pc', 'Je suis de retour au PC.', { tabl: { etat: 'pc', lieu: 'pc' } });
   else if (a.gui) { dit(a, `PC pour ${a.nom}, en place à l’accès secours.`); if (S.o.assiste) noterTab(a, { etat: 'libre', lieu: k }); } else if (S.o.assiste) noterTab(a, { etat: 'libre', lieu: k });
   UI.sale = 1;
 }
 function chefDe(i) { return S.ag.find(a => i.ag.includes(a.id) && a.role === (i.genre === 'secu' ? 'secu' : 'sec') && a.vr === i); }
 function majVrai(i) {
   const a = chefDe(i); if (i.fini) return; const g = i.genre === 'med' ? i.sc.g : 3, age = S.t - i.t0;
-  if (i.et === 'attente') { const f = S.fiches.find(x => x.vr === i); if (!i.rel && age > (g === 1 ? 240 : 540)) { i.rel = 1; i.tard = 1; appelTel(court(i.lieu), `C’est encore nous, ${L(i.lieu).n}. Personne n’est arrivé${i.genre === 'med' && g < 3 ? ', et ça ne va pas mieux' : ''} !`, { vrai: i }); Son.alerte(); } if (age > 2100 && !f?.eng.length) { i.fini = S.t; i.perdu = 1; noter('PC', `${L(i.lieu).n} : personne n’est venu, l’appelant s’est débrouillé seul.`, 'al'); S.pts -= 40; if (f) clore(f, 1); } return; }
+  if (i.et === 'attente') { const f = S.fiches.find(x => x.vr === i); if (!i.rel && age > (g === 1 ? 240 : 540)) { i.rel = 1; i.tard = 1; appelTel(court(i.lieu), `C’est encore nous, ${L(i.lieu).n}. Personne n’est arrivé${i.genre === 'med' && g < 3 ? ', et ça ne va pas mieux' : ''} !`, { vrai: i }); Son.alerte(); } if (age > 2100 && !f?.eng.length) { i.fini = S.t; i.perdu = 1; noter('PC', `${L(i.lieu).n} : personne n’est venu, l’appelant s’est débrouillé seul.`, 'al'); if (f) clore(f, 1); } return; }
   if (i.genre === 'secu') { if (a && i.tF && S.t > i.tF && !i.dem) { i.dem = 1; const fin = () => { i.fini = S.t; retourLibre(a); }; if (!appelAg(a, 'fin', i.sc.ok + ' Je suis de nouveau disponible.', { oui: fin, tabl: { etat: 'libre', lieu: i.lieu } })) i.dem = 0; } return; }
   if (!a) return;
   if (i.et === 'route' && S.t > i.tA) { i.et = 'place'; i.tB = S.t + ent(80, 170); }
@@ -152,33 +175,36 @@ function clore(f, force) {
     if (i.auto) add('Prise en compte', i.annonce && i.annonce - i.t0 < 120 ? 15 : 6, 15); else { const d = (i.tA - i.t0) / 60, m = { 1: 5, 2: 8, 3: 12 }[i.sc.g]; add(`Secouriste sur place en ${duree(i.tA - i.t0)} (visé ${m} min)`, d <= m ? 15 : d <= m * 1.6 ? 9 : 2, 15); }
     const o = i.ori1; add('Orientation : ' + (ORIENT[o] || 'aucune').toLowerCase(), o === i.sc.o ? 25 : i.sc.o !== 'samu' && o !== 'samu' ? 14 : i.sc.o === 'samu' ? (i.aggr ? 4 : 8) : 12, 25); if (i.sc.o === 'samu') add('Ambulance guidée', i.guide ? 10 : 0, 10); if (i.sc.r) add('Renfort envoyé', i.renf ? 5 : 0, 5); if (i.sc.s) add('Sécurité envoyée', i.secu ? 5 : 0, 5);
   }
-  if (i?.tard) D.push(['Appelant relancé', -8]); const m = D.reduce((s, d) => s + (d[2] || 0), 0); f.note = m ? Math.max(0, Math.min(100, Math.round(D.reduce((s, d) => s + d[1], 0) / m * 100))) : null; f.det = D; if (f.note !== null) S.pts += f.note; if (S.sel === f.id) S.sel = null; noter('PC', `Intervention ${f.no} close${f.note !== null ? `, ${f.note}/100` : ''}.`); UI.note(f); UI.tout();
+  if (i?.tard) D.push(['Appelant relancé', -8]); const m = D.reduce((s, d) => s + (d[2] || 0), 0); f.note = m ? Math.max(0, Math.min(100, Math.round(D.reduce((s, d) => s + d[1], 0) / m * 100))) : null; f.det = D; if (S.sel === f.id) S.sel = null; noter('PC', `Intervention ${f.no} close.`); UI.note(f); UI.tout();
 }
 
 // ---------- Boucle ----------
 function avancer(dr) {
-  if (!S || !S.vit || S.stop) return; const dt = Math.min(6, dr * (S.conv && S.conv.et !== 'fini' ? 1.5 : 4 * S.vit)); S.t += dt; const t = S.t;
+  if (!S || !S.vit || S.stop) return; const dt = Math.min(6, dr * (S.conv && S.conv.et !== 'fini' ? Math.min(1, S.vit * 4) : 4 * S.vit)); S.t += dt; const t = S.t;
   for (const a of S.ag) {
     if (a.chem) { a.pl += dt * a.vt / METRE; const p = surChemin(a.chem, a.pl); a.x = p.x; a.y = p.y; if (a.pl >= a.chem.at(-1).l) { if (a.apres === 'soin') { placer(a, 'infirmerie'); a.chem = null; a.etat = 'inter'; } else arrivee(a); } }
     if (a.todo) appelAg(a, ...a.todo);
     if (a.perdu && t > a.perdu) { a.perdu = 0; dit(a, `PC pour ${a.nom}, je ne trouve personne ${au(a.lieu)}. Vous pouvez repréciser le lieu ?`); noter(a.nom, 'Ne trouve personne sur place.', 'al'); Son.alerte(); a.fb = t + 400; }
     if (a.fb && t > a.fb) { a.fb = 0; if (a.etat === 'inter' && !a.chem && !(a.vr && a.vr.ag.includes(a.id) && !a.vr.fini)) retour(a); }
     if (a.role === 'sec' && !a.attend && S.conv?.ag !== a && !a.mission) {
-      if (a.etat === 'pc') { const b = blocs(a.titu).find(b => a.fait !== b.d && t < b.f - 600 && t > b.d - Champ.metres(a, L(a.titu)) / MARCHE - 240 - a.idx * 25); if (b) { const go = () => { a.fait = b.d; a.canal = a.titu; partir(a, a.titu, MARCHE, 'poste'); }; appelAg(a, 'depart', `Je pars du PC pour le spectacle ${L(a.titu).n}.`, { oui: go, non: () => { a.fait = b.d; a.retenu = t; }, neg: 1, tabl: { etat: 'route', lieu: a.titu, canal: a.titu } }); } }
+      if (a.etat === 'pc') { const b = blocs(a.titu).find(b => a.fait !== b.d && t < b.f - 600 && t > b.d - Champ.metres(a, L(a.titu)) / MARCHE - 240 - a.idx * 25); if (b) { const go = (ok = 1) => { a.fait = b.d; setCanal(a, a.titu, ok); partir(a, a.titu, MARCHE, 'poste'); }; appelAg(a, 'depart', `Je pars du PC pour le spectacle ${L(a.titu).n}. Je passe sur le canal du spectacle.`, { oui: go, non: () => { a.fait = b.d; a.retenu = t; }, neg: 1, tabl: { etat: 'route', lieu: a.titu } }); } }
       else if (a.etat === 'poste' && a.lieu === a.titu && !blocs(a.titu).some(b => t < b.f)) finPoste(a); else if (a.etat === 'poste' && !blocs(a.titu).some(b => t > b.d - 1500 && t < b.f)) finPoste(a);
     } else if (a.mission && a.etat === 'poste' && !a.attend && S.conv?.ag !== a && !blocs(a.mission).some(b => t < b.f && t > b.d - 3600)) finPoste(a);
   }
+  const cv = S.conv; if (cv?.et === 'fini' && (!cv.call || cv.call.ack)) { const w = cv.call?.tabl || cv.tabl; if (!w || Object.entries(w).every(([k, v]) => cv.ag.tab[k] === v)) { cv.tf ??= t; if (t - cv.tf > 14) finConv(); } }
   for (const i of [...S.vrais]) majVrai(i);
   // relances des appels laissés sans réponse
-  for (const c of [...S.file]) if (t - c.t > 100 * (c.rel + 1)) { c.rel++; if (c.rel < 3) { if (c.ag) { Son.appel(); S.radio.push({ t, canal: c.canal, de: c.ag.nom, x: `PC pour ${c.ag.nom}, vous me recevez ?` }); } else Son.tel(); } else if (c.ag) { S.file = S.file.filter(x => x !== c); c.ag.attend = 0; S.pts -= 5; S.rates++; noter(c.ag.nom, `Appel sans réponse. ${{ depart: 'Parti sans accord du PC.', poste: 'En poste, non signalé.', bilan: 'Attend des instructions.', inter: 'Déjà en intervention.' }[c.sujet] || ''}`, 'al'); c.oui?.(); } else if (!c.info && c.rel > 5) { S.file = S.file.filter(x => x !== c); S.rates++; S.pts -= 15; if (c.vrai) c.vrai.tard = 1; noter('Téléphone', `${c.tel} a raccroché, sans réponse.`, 'al'); if (c.vrai && !S.fiches.some(f => f.vr === c.vrai)) { c.vrai.fini = t; } } else if (c.info && c.rel > 3) S.file = S.file.filter(x => x !== c); UI.sale = 1; }
+  for (const c of [...S.file]) if (t - c.t > 100 * (c.rel + 1)) { c.rel++; if (c.rel < 3) { if (c.ag) { Son.appel(); S.radio.push({ t, canal: c.canal, de: c.ag.nom, x: `PC pour ${c.ag.nom}, vous me recevez ?` }); } else Son.tel(); } else if (c.ag) { S.file = S.file.filter(x => x !== c); c.ag.attend = 0; S.rates++; noter(c.ag.nom, `Appel sans réponse. ${{ depart: 'Parti sans accord du PC.', poste: 'En poste, non signalé.', bilan: 'Attend des instructions.', inter: 'Déjà en intervention.' }[c.sujet] || ''}`, 'al'); c.oui?.(0); } else if (!c.info && c.rel > 5) { S.file = S.file.filter(x => x !== c); S.rates++; if (c.vrai) c.vrai.tard = 1; noter('Téléphone', `${c.tel} a raccroché, sans réponse.`, 'al'); if (c.vrai && !S.fiches.some(f => f.vr === c.vrai)) { c.vrai.fini = t; } } else if (c.info && c.rel > 3) S.file = S.file.filter(x => x !== c); UI.sale = 1; }
   // couverture des spectacles
-  for (const r of S.reps) { const la = S.ag.some(a => a.role === 'sec' && a.lieu === r.k && !a.chem && ['poste', 'inter'].includes(a.etat)) ; if (!r.av && t > r.t - 420 && t < r.t && !la) { r.av = 1; const e = S.ag.some(a => a.role === 'sec' && a.dest === r.k && a.chem); if (!e) appelTel('Régie ' + court(r.k), `On démarre dans sept minutes et je n’ai pas de secouriste ${au(r.k)}.`, { info: 1 }); } if (t > r.t && t < r.t + r.d) { r.n += dt; if (la) r.ok += dt; r.la = la; } else if (t >= r.t + r.d && r.n && !r.fin) { r.fin = 1; const c = r.ok / r.n; S.couv.tot++; S.couv.ok += c; S.pts += Math.round(c * 20) - (c < .5 ? 15 : 0); noter('Régie', `${court(r.k)} de ${heure(r.t)} : secouriste présent ${Math.round(c * 100)} % du temps.`, c < .8 ? 'al' : ''); } }
-  if (t > S.prochain && t < S.fin - 900) { if (S.vrais.filter(i => !i.fini && i.genre === 'med').length < { calme: 1, normal: 2, charge: 3, crise: 5 }[S.o.int]) genererMed(); S.prochain = t + { calme: 34, normal: 25, charge: 15, crise: 9 }[S.o.int] * 60 * (.55 + Math.random() * .9); }
-  if (t > S.prochSecu && t < S.fin - 900) { if (S.vrais.filter(i => !i.fini && i.genre === 'secu').length < 2) genererSecu(); S.prochSecu = t + { calme: 70, normal: 45, charge: 28, crise: 18 }[S.o.int] * 60 * (.6 + Math.random() * .8); }
+  for (const r of S.reps) { const la = S.ag.some(a => a.role === 'sec' && a.lieu === r.k && !a.chem && ['poste', 'inter'].includes(a.etat)) ; if (!r.av && t > r.t - 420 && t < r.t && !la) { r.av = 1; const e = S.ag.some(a => a.role === 'sec' && a.dest === r.k && a.chem); if (!e) appelTel('Régie ' + court(r.k), `On démarre dans sept minutes et je n’ai pas de secouriste ${au(r.k)}.`, { info: 1 }); } if (t > r.t && t < r.t + r.d) { r.n += dt; if (la) r.ok += dt; r.la = la; } else if (t >= r.t + r.d && r.n && !r.fin) { r.fin = 1; const c = r.ok / r.n; S.couv.tot++; S.couv.ok += c; noter('Régie', `${court(r.k)} de ${heure(r.t)} : secouriste présent ${Math.round(c * 100)} % du temps.`, c < .8 ? 'al' : ''); } }
+  if (t > S.prochain && t < S.fin - 900) { if (S.vrais.filter(i => !i.fini && i.genre === 'med').length < Math.max(2, Math.ceil(60 / S.o.fMed))) genererMed(); planifier('med'); }
+  if (t > S.prochSecu && t < S.fin - 900) { if (S.vrais.filter(i => !i.fini && i.genre === 'secu').length < Math.max(2, Math.ceil(45 / S.o.fSecu))) genererSecu(); planifier('secu');
+  }
+  if (t > S.prochPl) { S.prochPl = t + ent(120, 420); const R = S.reps.filter(r => t > r.t - 1500 && t < r.t + r.d + 400); if (R.length) { const k = pick(R).k; S.radio.push({ t, canal: k, de: 'Placeur ' + court(k), x: pick(PLACEURS), pl: 1 }); } }
   if (Math.floor(t / 180) !== Math.floor((t - dt) / 180)) for (const a of S.ag) if (a.role === 'sec') { S.tabN++; const T = a.tab; if (T.etat === a.etat && T.lieu === (a.chem ? a.dest : a.lieu) && T.canal === a.canal) S.tabOk++; }
   if (t > S.fin && (!S.vrais.some(i => !i.fini) || t > S.fin + 3600)) UI.fin();
 }
-function finPoste(a) { appelAg(a, 'retour', `Fin de représentation ${au(a.lieu)}, rien à signaler. Je rentre au PC.`, { oui: () => { a.mission = null; a.canal = 'PC'; partir(a, 'pc', MARCHE, 'pc'); }, tabl: { etat: 'route', lieu: 'pc', canal: 'PC' } }); }
+function finPoste(a) { appelAg(a, 'retour', `Fin de représentation ${au(a.lieu)}, rien à signaler. Je rentre au PC et je repasse sur Secours.`, { oui: (ok = 1) => { a.mission = null; setCanal(a, 'PC', ok); partir(a, 'pc', MARCHE, 'pc'); }, tabl: { etat: 'route', lieu: 'pc' } }); }
 
 // ---------- Compréhension de ce que dit l'opérateur (clavier ou micro) ----------
 function trouverLieu(n) { let b = null, s = 0; for (const [k, l] of Object.entries(LIEUX)) { if (k === 'mystere' && !S.P.s.mystere) continue; const m = norm(l.n + ' ' + (l.c || '')).split(' ').filter(w => w.length > 3 && !['spectacle', 'mystere', 'dernier', 'secret'].includes(w)); const c = m.filter(w => n.includes(w)).length / Math.max(1, new Set(m).size) + (n.includes(norm(l.n)) ? 1 : 0); if (c > s) { s = c; b = k; } } return s >= .34 ? b : null; }
@@ -188,6 +214,7 @@ function parler(txt) {
   if (!v) { if (S.file.length && /(ecoute|parlez|allo|bonjour|recu|pour le pc)/.test(n)) return repondre((S.file.find(f => f.canal === S.canal) || S.file[0]).id); dire(); emettre(S.canal, '…', 'Personne ne répond. Commencez par le nom de la personne.'); return UI.tout(); }
   const a = v.ag, c = v.call, i = a?.vr || c?.vrai, ou = trouverLieu(n);
   if (c?.bilan || i?.et === 'bilan') { const k = /(infirmerie)/.test(n) ? 'infirm' : /(\b15\b|samu|ambulance|quinze|evacu)/.test(n) ? 'samu' : /(soin|sur place|repart)/.test(n) ? 'place' : null; if (k && i && a) { if (c && !c.ack) { c.ack = 1; c.oui?.(); } dire(); orienter(i, k, 0); setTimeout(() => { dit(a, 'Bien reçu, je fais ça.'); UI.tout(); }, 700); return; } }
+  if (/(canal|passe[zr]? sur|bascul)/.test(n) && a) { const k = /secours/.test(n) ? 'PC' : /securite/.test(n) ? 'SECU' : ou; if (k) { if (v.suite && k === 'PC') return choixPartage(1); if (v.et === 'libre' || v.et === 'fini') { v.et = 'libre'; return ordre(a, 'canal', k); } } }
   if (/repet/.test(n) && c) return repeter(); if (/^(negatif|non)\b/.test(n) && c?.neg && !c.ack) return acquitter(true); if (c && !c.ack && /(recu|compris|copi|ok|d accord|parfait|merci|entendu)/.test(n)) return acquitter();
   if (/(terminé|termine|fin de communication|a plus tard)/.test(n)) { dire(); return finConv(); } dire(); if (!a) return UI.tout();
   if (/(position|ou (es|etes|en es|en etes)|vous etes ou)/.test(n)) { setTimeout(() => { dit(a, phrasePos(a)); UI.tout(); }, 500); return; }
