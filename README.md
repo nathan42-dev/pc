@@ -13,12 +13,13 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 
 ## Jouer
 
+- La bande de couleur en haut indique toujours la prochaine chose à faire.
 - Un agent annonce « PC pour Nathan ». Répondez, écoutez, dites « Bien reçu », puis notez son statut, sa position et son canal.
 - Un secouriste en route vers un spectacle passe sur le canal de ce spectacle. Si votre tableau est faux, votre appel reste sans réponse.
 - Une alerte arrive : ouvrez l'intervention, indiquez le lieu, engagez le secouriste le plus proche d'après vos positions.
 - Notez l'identité et le bilan transmis, choisissez l'orientation. Pour une ambulance, envoyez la sécurité à l'accès secours.
 - Un spectacle qui joue sans secouriste coûte des points.
-- Vous pouvez tout dire au clavier, ou au micro en maintenant « Alternat » ou la barre Espace (Chrome ou Edge) : « Nathan pour le PC », « Votre position ? », « Répétez », « Prenez le poste des Vikings », « Accompagnez la victime à l'infirmerie ».
+- Vous pouvez tout dire au clavier, ou au micro en maintenant « Parler » ou la barre Espace (Chrome ou Edge) : « Nathan pour le PC », « Votre position ? », « Répétez », « Prenez le poste des Vikings », « Accompagnez la victime à l'infirmerie ».
 
 ## Modifier
 
@@ -45,4 +46,4 @@ N'écrivez jamais une clé, ni le nom d'un vrai collègue ou d'une vraie victime
 
 ## Carte
 
-Fond de carte © les contributeurs d'OpenStreetMap, données sous licence ODbL : https://www.openstreetmap.org/copyright
+Fond de carte redessiné à partir des données © les contributeurs d'OpenStreetMap, données sous licence ODbL : https://www.openstreetmap.org/copyright

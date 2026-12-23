@@ -10,24 +10,31 @@
 </head>
 <body>
 <div id="app" class="menu" data-v="r">
-  <header id="ban"><h1>PC secours</h1><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse"><button data-v="0" aria-label="Pause">II</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><span id="res" class="n"></span><span class="dim lb pt" id="eIA"></span><span class="r d"><button id="bvo">Voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button></span></header>
-  <section id="radio" aria-label="Radio"><div id="file"></div><div id="canaux" role="group" aria-label="Canaux"></div><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
-    <form id="dit"><input id="txt" autocomplete="off" placeholder="« Nathan pour le PC »" aria-label="Message radio"><button type="button" id="mic" hidden title="Maintenir pour parler (ou barre Espace)">Alternat</button><button class="vert">Émettre</button></form></section>
-  <main id="carte"><canvas id="cv" aria-label="Carte du parc"></canvas><div id="src">© les contributeurs d’OpenStreetMap</div><div id="zo"><button data-z="1.4" aria-label="Zoom avant">+</button><button data-z=".71" aria-label="Zoom arrière">−</button><button data-z="0" aria-label="Tout le parc">◻</button></div><div id="bul" hidden></div><div id="not" hidden></div></main>
-  <aside id="cond" aria-label="Conduite"><nav id="tabs"><button data-t="int" class="s">Interventions</button><button data-t="tab">Tableau</button><button data-t="pro">Programme</button><button data-t="mc">Main courante</button></nav><div class="pan" id="pan"></div></aside>
-  <nav id="onglets"><button data-v="r" class="s">Radio</button><button data-v="i">Conduite</button><button data-v="c">Carte</button></nav>
+  <header id="ban"><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse du temps"><button data-v="0">Pause</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><span id="res" class="n"></span><button id="bplus">Menu</button>
+    <div id="plus" hidden><button id="baide">Comment jouer</button><button id="bvo">Couper les voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button><span class="pt" id="eIA"></span></div></header>
+  <div id="faire" role="status"></div>
+  <nav id="nav"><button data-v="r">Radio</button><button data-v="int">Interventions</button><button data-v="eq">Équipe</button><button data-v="c">Carte</button><button data-v="pro">Spectacles</button><button data-v="mc">Journal</button></nav>
+  <section id="radio" aria-label="Radio"><div id="file"></div><label class="can" style="display:flex">Canal <select id="canal"></select></label><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
+    <form id="dit"><input id="txt" autocomplete="off" placeholder="Écrire à la radio" aria-label="Message radio"><button type="button" id="mic" hidden title="Maintenez pour parler (ou barre Espace)">Parler</button><button class="vert">Envoyer</button></form></section>
+  <main id="carte"><canvas id="cv" aria-label="Carte du parc"></canvas><div id="src"><span class="lg"><i style="background:#1d6b45"></i>Spectacle couvert</span><span class="lg"><i style="background:#c4122f"></i>Joue sans secouriste</span><span class="lg"><i style="background:#c77a12"></i>Bientôt</span><span>© contributeurs OpenStreetMap</span></div><div id="zo"><button data-z="1.4" aria-label="Zoom avant">+</button><button data-z=".71" aria-label="Zoom arrière">−</button><button data-z="0" aria-label="Tout le parc">◻</button></div><div id="bul" hidden></div><div id="not" hidden></div></main>
+  <aside id="cond" aria-label="Conduite"><nav id="tabs"><button data-t="int">Interventions</button><button data-t="eq">Équipe</button><button data-t="pro">Spectacles</button><button data-t="mc">Journal</button></nav><div class="pan" id="pan"></div></aside>
 </div>
 <div id="inf" role="status" hidden></div>
 <div class="voile" id="menu"><div class="bte">
-  <div><h1>PC secours</h1><p style="font-size:17px;margin-top:8px">Vous tenez le poste de commandement du parc : la radio, le tableau des positions et les interventions.</p></div>
+  <div><h1>PC secours</h1><p style="font-size:17px;margin-top:8px">Répondez à la radio, suivez votre équipe, envoyez le bon secouriste.</p></div>
   <div class="g2"><label>Programme<select id="oP"></select></label><label>Service<select id="oH"><option value="10-14">Matin, 10 h à 14 h</option><option value="13.5-19.5">Après-midi, 13 h 30 à 19 h 30</option><option value="10-19.5" selected>Journée, 10 h à 19 h 30</option></select></label>
   <label>Activité<select id="oI"><option value="calme">Calme</option><option value="normal" selected>Normale</option><option value="charge">Forte affluence</option><option value="crise">Journée noire</option></select></label><label>Carrière<span id="car" style="color:var(--ink);padding:8px 0"></span></label></div>
-  <div><label class="co"><input type="checkbox" id="oA">Mode assisté : le tableau se met à jour tout seul</label><label class="co"><input type="checkbox" id="oG">Afficher aussi la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix à la radio</label></div>
-  <button class="pri" id="go" style="font-size:21px;padding:13px">Prendre le service</button><button id="mreg">Réglages : équipe, horaires, IA, carte</button>
+  <div><label class="co"><input type="checkbox" id="oA">Mode facile : les positions se notent toutes seules</label><label class="co"><input type="checkbox" id="oG">Voir la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix</label></div>
+  <button class="pri" id="go" style="font-size:21px;padding:13px">Prendre le service</button><div class="g2"><button id="maide">Comment jouer</button><button id="mreg">Réglages</button></div>
   <p class="pt dim">Jeu personnel non officiel, sans lien avec le Puy du Fou. Personnes et incidents fictifs. Il ne remplace ni vos protocoles ni une formation.</p>
 </div></div>
 <div class="voile" id="reg" hidden><div class="bte" id="regC"></div></div>
 <div class="voile" id="rap" hidden><div class="bte" id="rapC"></div></div>
+<div class="voile" id="aide" hidden><div class="bte"><h1 style="font-size:36px;line-height:1.05">Comment jouer</h1><p>La bande de couleur en haut vous dit toujours quoi faire ensuite. Suivez-la et vous ne serez jamais perdu.</p><ol>
+<li><div><b>Répondez à la radio</b><br>Un secouriste appelle, vous écoutez, vous dites « Bien reçu ».</div></li>
+<li><div><b>Notez où il est</b><br>Au PC, en route ou en poste. La carte montre ce que vous avez noté. Une fois parti, il écoute le canal de son spectacle.</div></li>
+<li><div><b>Une victime : ouvrez une fiche</b><br>Elle avance en cinq étapes : le lieu, qui envoyer, l’identité et le bilan, la suite, puis la clôture.</div></li>
+<li><div><b>Gardez les spectacles couverts</b><br>Si vous déplacez un secouriste, pensez à en envoyer un autre à sa place.</div></li></ol><button class="gros vert" id="afin">C’est compris</button></div></div>
 <script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/interface.js"></script>
 </body>
 </html>
