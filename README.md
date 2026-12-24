@@ -18,7 +18,8 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 - Un secouriste en route vers un spectacle passe sur le canal de ce spectacle, que les placeurs écoutent aussi. Appelez-le dessus, puis poursuivez sur le canal Secours, réservé aux secouristes. Réglages permet de choisir s'il change de canal de lui-même ou à votre demande.
 - « Demander de changer de canal » se trouve dans un échange radio et dans la page Équipe.
 - Une alerte arrive : ouvrez l'intervention, indiquez le lieu, engagez le secouriste le plus proche d'après vos positions.
-- Notez l'identité et le bilan transmis, choisissez l'orientation. Pour une ambulance, envoyez la sécurité à l'accès secours.
+- Notez l'identité et le bilan transmis, choisissez l'orientation. Pour le SAMU, envoyez la sécurité à l'accès secours.
+- Vers l'infirmerie, choisissez : à pied, golfette (victime assise) ou ambulance (victime allongée). Un secouriste refuse un transport inadapté. Les véhicules attendent à l'infirmerie sans conducteur : vous désignez un secouriste, en poste ou non, qui va les chercher. L'équipe médicale se déclenche depuis la fiche ou la page Équipe, avant ou après le bilan. Elle a sa golfette et répond sur le canal Médecin. Vitesses et délais : `MOYENS` dans `js/config.js`.
 - Les caméras montrent la situation réelle. Le bouton « Caméra » d'une fiche ouvre la vue la plus proche. Un agent en déplacement apparaît aussi quand son trajet passe à moins de 45 m d'un lieu filmé. Les décors sont dessinés d'après des photos publiques des lieux ; l'emplacement des caméras est imaginaire.
 - Réglages, « Fréquence des interventions » : de « Aucune » à une toutes les 5 minutes, modifiable en cours de service.
 - En fin de service, un compte rendu donne les délais, la conformité et la main courante.
@@ -29,8 +30,9 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | Fichier | Contenu |
 | --- | --- |
 | `js/config.js` | Lieux, positions, caméras, horaires, équipe par défaut |
-| `js/scenarios.js` | Interventions de secours et de sécurité |
+| `js/scenarios.js` | Interventions de secours et de sécurité, âges, circonstances. Une ligne `M(…)` par incident, faciles à ajouter |
 | `js/moteur.js` | Règles, déplacements, procédure radio, évaluation |
+| `js/moyens.js` | Golfette, ambulance, équipe médicale |
 | `js/cameras.js` | Images des caméras |
 | `js/decors.js` | Décor de chaque lieu filmé |
 | `js/radio.js` | Voix, micro, sons, IA |

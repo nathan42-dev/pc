@@ -52,6 +52,12 @@ const PROGRAMMES = {
 };
 // Équipe fictive par défaut. Un secouriste par spectacle, dans l'ordre du programme.
 const EQUIPE = { secouristes: ['Nathan', 'Léa', 'Hugo', 'Manon', 'Bastien', 'Chloé', 'Romain', 'Élise'], securite: ['Marc', 'Sonia', 'Yann', 'Karim', 'Julie'] };
+// Moyens basés à l'infirmerie. v : vitesse en m/s, prep : secondes entre la prise du véhicule et le départ, charge : secondes pour installer la victime.
+const MOYENS = {
+  golf: { n: 'Golfette', v: 4, prep: 60, charge: 60 },
+  amb: { n: 'Ambulance', v: 5.5, prep: 90, charge: 150 },
+  med: { n: 'Équipe médicale', v: 4, prep: 60 } // elle a sa propre golfette, avec le matériel médical
+};
 const POSTES_SECU = ['entree', 'bourg', 'roseraie', 'cite', 'popina'];
 // Lieux filmés (emplacements fictifs). Pas de caméra à l'infirmerie ni au PC. Le décor de chaque vue est indiqué à droite.
 const CAMERAS = {
