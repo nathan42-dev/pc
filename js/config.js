@@ -65,3 +65,5 @@ const CAMERAS = {
   acces: 'route', entree: 'entree', bourg: 'village', village18: 'village', cite: 'village', fort: 'village', chateau: 'village', roseraie: 'parc', jets: 'parc', lafontaine: 'parc',
   madelon: 'resto', orangerie: 'resto', mijoterie: 'resto', popina: 'resto', chaudron: 'resto', ventres: 'resto'
 };
+// Options PeerJS du poste formateur à distance. Vide : service public gratuit de PeerJS pour la mise en relation.
+const LIAISON = {};

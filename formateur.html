@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>PC secours, poste formateur</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Semi+Condensed:wght@600;700;800&display=swap"><link rel="stylesheet" href="css/style.css"></head>
-<body class="pf"><div class="bte"><h1 style="font-size:32px;line-height:1.1">Poste formateur</h1><div id="p"></div></div>
-<script src="js/config.js"></script><script src="js/scenarios.js"></script><script src="js/evenements.js"></script><script src="js/formateur.js"></script>
-<script>
-let bc = null; try { bc = new BroadcastChannel('pcsecours'); } catch { }
-const maj = panneauFormateur(document.getElementById('p'), c => bc?.postMessage({ vers: 'jeu', c }));
-if (bc) { bc.onmessage = e => { if (e.data?.vers === 'formateur') maj(e.data.e); }; const p = () => bc.postMessage({ vers: 'jeu' }); p(); setInterval(p, 3000); }
-</script></body></html>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Semi+Condensed:wght@600;700;800&display=swap"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/apparences.css"><script src="js/apparence.js"></script></head>
+<body class="pf"><div class="bte"><div class="r"><i class="lo" style="width:110px;height:56px"></i><h1 style="font-size:32px;line-height:1.1">Poste formateur</h1></div><div id="p"></div></div>
+<script src="js/config.js"></script><script src="js/scenarios.js"></script><script src="js/evenements.js"></script><script src="js/liaison.js"></script><script src="js/formateur.js"></script>
+<script>Liaison.init(null); posteFormateur(document.getElementById('p'));</script></body></html>

@@ -23,7 +23,7 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 - Vers l'infirmerie, choisissez : à pied, golfette (victime assise) ou ambulance (victime allongée). Un secouriste refuse un transport inadapté. Les véhicules attendent à l'infirmerie sans conducteur : vous désignez un secouriste, en poste ou non, qui va les chercher. L'équipe médicale se déclenche depuis la fiche ou la page Équipe, avant ou après le bilan. Elle a sa golfette et répond sur le canal Médecin. Vitesses et délais : `MOYENS` dans `js/config.js`.
 - **Réalisme** : chaque partie se coupe dans Réglages (prise de poste et passation, radio imparfaite, bilans évolutifs, pauses, imprévus, matériel, météo, régie, appelants difficiles, événement majeur).
 - **Exercices ciblés** : un cas précis, à recommencer autant que vous voulez. **Mes progrès** compare vos services, dans ce navigateur.
-- **Poste formateur** : menu du jeu, « Poste formateur ». Il ouvre `formateur.html` dans une seconde fenêtre du même navigateur, sur le même ordinateur, par exemple sur un second écran.
+- **Poste formateur** : menu du jeu, « Poste formateur ». Un QR code et un code à 6 chiffres relient un téléphone ou un autre ordinateur (`formateur.html`). Le jeu doit être ouvert depuis son adresse en ligne. La mise en relation passe par le service public gratuit de PeerJS (`LIAISON` dans `js/config.js` pour en changer), puis les échanges vont directement d'un appareil à l'autre. Certains réseaux d'entreprise la bloquent.
 - Zones d'ombre radio, défibrillateurs, repères et événements majeurs : tout est fictif et se modifie dans `js/evenements.js`.
 - Les caméras montrent la situation réelle. L'affluence suit le programme : file avant un spectacle, vague à la sortie, restaurants pleins à midi, entrée chargée le matin et le soir. Le bouton « Caméra » d'une fiche ouvre la vue la plus proche. Un agent en déplacement apparaît aussi quand son trajet passe à moins de 45 m d'un lieu filmé. Les décors sont dessinés d'après des photos publiques des lieux ; l'emplacement des caméras est imaginaire.
 - Réglages, « Fréquence des interventions » : de « Aucune » à une toutes les 5 minutes, modifiable en cours de service.
@@ -42,11 +42,13 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | `js/realisme.js` | Prise de poste, radio, bilans évolutifs, équipe, régie, appelants |
 | `js/majeur.js` | Événement majeur : tri, renforts, évacuations |
 | `js/formation.js` | Exercices, frise, progrès |
-| `js/formateur.js`, `formateur.html` | Poste formateur |
+| `js/formateur.js`, `js/liaison.js`, `formateur.html` | Poste formateur et liaison entre appareils |
+| `js/lib/` | PeerJS et qrcode-generator, licence MIT |
 | `js/cameras.js` | Images des caméras |
 | `js/decors.js` | Décor de chaque lieu filmé |
 | `js/radio.js` | Voix, micro, sons, IA |
 | `js/interface.js`, `css/style.css` | Affichage |
+| `js/apparence.js`, `css/apparences.css` | Apparences au choix et logo. Le logo se charge dans le jeu (Menu, Apparence) et reste dans le navigateur : ne le déposez pas dans le dépôt |
 
 Le plus simple pour les positions : Réglages, « Déplacer les points », puis « Copier la configuration » et collez le résultat dans `js/config.js`.
 
