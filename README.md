@@ -21,6 +21,10 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 - Notez l'identité et le bilan transmis, choisissez l'orientation. Pour le SAMU, envoyez la sécurité à l'accès secours.
 - Vous créez les fiches vous-même, dans la partie Interventions. À l'étape « Qui envoyer », la personne qui a annoncé l'intervention est proposée en premier. Si le lieu noté est faux, les secours ne trouvent personne : corrigez-le.
 - Vers l'infirmerie, choisissez : à pied, golfette (victime assise) ou ambulance (victime allongée). Un secouriste refuse un transport inadapté. Les véhicules attendent à l'infirmerie sans conducteur : vous désignez un secouriste, en poste ou non, qui va les chercher. L'équipe médicale se déclenche depuis la fiche ou la page Équipe, avant ou après le bilan. Elle a sa golfette et répond sur le canal Médecin. Vitesses et délais : `MOYENS` dans `js/config.js`.
+- **Réalisme** : chaque partie se coupe dans Réglages (prise de poste et passation, radio imparfaite, bilans évolutifs, pauses, imprévus, matériel, météo, régie, appelants difficiles, événement majeur).
+- **Exercices ciblés** : un cas précis, à recommencer autant que vous voulez. **Mes progrès** compare vos services, dans ce navigateur.
+- **Poste formateur** : menu du jeu, « Poste formateur ». Il ouvre `formateur.html` dans une seconde fenêtre du même navigateur, sur le même ordinateur, par exemple sur un second écran.
+- Zones d'ombre radio, défibrillateurs, repères et événements majeurs : tout est fictif et se modifie dans `js/evenements.js`.
 - Les caméras montrent la situation réelle. L'affluence suit le programme : file avant un spectacle, vague à la sortie, restaurants pleins à midi, entrée chargée le matin et le soir. Le bouton « Caméra » d'une fiche ouvre la vue la plus proche. Un agent en déplacement apparaît aussi quand son trajet passe à moins de 45 m d'un lieu filmé. Les décors sont dessinés d'après des photos publiques des lieux ; l'emplacement des caméras est imaginaire.
 - Réglages, « Fréquence des interventions » : de « Aucune » à une toutes les 5 minutes, modifiable en cours de service.
 - En fin de service, un compte rendu donne les délais, la conformité et la main courante.
@@ -34,6 +38,11 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | `js/scenarios.js` | Interventions de secours et de sécurité, âges, circonstances. Une ligne `M(…)` par incident, faciles à ajouter |
 | `js/moteur.js` | Règles, déplacements, procédure radio, évaluation |
 | `js/moyens.js` | Golfette, ambulance, équipe médicale |
+| `js/evenements.js` | Météo, défibrillateurs, repères, événements majeurs |
+| `js/realisme.js` | Prise de poste, radio, bilans évolutifs, équipe, régie, appelants |
+| `js/majeur.js` | Événement majeur : tri, renforts, évacuations |
+| `js/formation.js` | Exercices, frise, progrès |
+| `js/formateur.js`, `formateur.html` | Poste formateur |
 | `js/cameras.js` | Images des caméras |
 | `js/decors.js` | Décor de chaque lieu filmé |
 | `js/radio.js` | Voix, micro, sons, IA |

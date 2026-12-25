@@ -130,7 +130,7 @@ const SCS = [
 // Tirage : les incidents déjà vus récemment, même lors d'un service précédent, deviennent très rares
 const Tirage = {
   l: null, lire() { return this.l ||= lire('vus', []); },
-  choisir(liste) { const V = this.lire(), d = V.slice(-3).map(x => x.split('.')[0]); let t = 0; const c = liste.map(s => { const k = V.lastIndexOf(s.id), age = k < 0 ? 99 : V.length - k; return [s, t += s.w * (age < 25 ? .01 : age < 45 ? .35 : 1) * (d.includes(s.m) ? .25 : 1) * (s.g === 1 && S.t - S.t0 < 1500 ? .1 : 1)]; }), r = Math.random() * t, sc = c.find(x => x[1] >= r)?.[0] || pick(liste); V.push(sc.id); if (V.length > 60) V.shift(); garder('vus', V); return sc; }
+  choisir(liste) { const V = this.lire(), d = V.slice(-3).map(x => x.split('.')[0]); let t = 0; const c = liste.map(s => { const k = V.lastIndexOf(s.id), age = k < 0 ? 99 : V.length - k; return [s, t += s.w * Re.poids(s.m) * (age < 25 ? .01 : age < 45 ? .35 : 1) * (d.includes(s.m) ? .25 : 1) * (s.g === 1 && S.t - S.t0 < 1500 ? .1 : 1)]; }), r = Math.random() * t, sc = c.find(x => x[1] >= r)?.[0] || pick(liste); V.push(sc.id); if (V.length > 60) V.shift(); garder('vus', V); return sc; }
 };
 function ageDe(sc) {
   if (sc.age) return ent(...sc.age); if (sc.qui !== 'v') return Math.random() < .65 ? ent(18, 27) : ent(28, 54); const T = [...sc.ages.matchAll(/([ejas])(\d+)/g)].map(m => [m[1], +m[2]]); let r = Math.random() * T.reduce((s, x) => s + x[1], 0); const k = T.find(x => (r -= x[1]) <= 0)[0]; return Math.max(sc.amin || 0, ent(...TRANCHES[k]));

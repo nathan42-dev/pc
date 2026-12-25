@@ -11,7 +11,7 @@
 <body>
 <div id="app" class="menu" data-v="r" data-cen="carte">
   <header id="ban"><span id="hor">--:--</span><div class="vit" id="vit" role="group" aria-label="Vitesse du temps"><button data-v="0">Pause</button><button data-v="0.25" title="Temps réel">×1</button><button data-v="1">×4</button><button data-v="2">×8</button><button data-v="4">×16</button></div><span id="res" class="n"></span><button id="bplus">Menu</button>
-    <div id="plus" hidden><button id="baide">Mode d’emploi</button><button id="bvo">Couper les voix</button><button id="breg">Réglages</button><button id="bfin">Fin de service</button><span class="pt" id="eIA"></span></div></header>
+    <div id="plus" hidden><button id="baide">Mode d’emploi</button><button id="bvo">Couper les voix</button><button id="breg">Réglages</button><button id="bfor">Poste formateur</button><button id="bfin">Fin de service</button><span class="pt" id="eIA"></span></div></header>
   <div id="faire" role="status"></div>
   <nav id="nav"><button data-v="r">Radio</button><button data-v="int">Interventions</button><button data-v="eq">Équipe</button><button data-v="c">Carte</button><button data-v="v">Caméras</button><button data-v="pro">Spectacles</button><button data-v="mc">Journal</button></nav>
   <section id="radio" aria-label="Radio"><div id="file"></div><label class="can" style="display:flex">Canal <select id="canal"></select><span id="cinfo"></span></label><div id="fil" aria-live="polite"></div><div id="ech" hidden></div>
@@ -25,10 +25,12 @@
   <div class="g2"><label>Programme<select id="oP"></select></label><label>Service<select id="oH"><option value="10-14">Matin, 10 h à 14 h</option><option value="13.5-19.5">Après-midi, 13 h 30 à 19 h 30</option><option value="10-19.5" selected>Journée, 10 h à 19 h 30</option></select></label>
   <label>Interventions de secours<select id="fMed"></select></label><label>Interventions de sécurité<select id="fSecu"></select></label></div>
   <div><label class="co"><input type="checkbox" id="oA">Tableau mis à jour automatiquement</label><label class="co"><input type="checkbox" id="oG">Voir la position réelle sur la carte</label><label class="co"><input type="checkbox" id="oV" checked>Entendre les voix</label></div>
-  <button class="pri" id="go" style="font-size:21px;padding:13px">Démarrer la simulation</button><div class="g2"><button id="maide">Mode d’emploi</button><button id="mreg">Réglages</button></div>
+  <button class="pri" id="go" style="font-size:21px;padding:13px">Démarrer la simulation</button><div class="g2"><button id="mexo">Exercices ciblés</button><button id="mpro">Mes progrès</button><button id="maide">Mode d’emploi</button><button id="mreg">Réglages</button></div>
   <p class="pt dim">Simulation personnelle non officielle. Personnes, incidents et emplacements de caméras fictifs. Elle ne remplace ni les protocoles ni une formation.</p>
 </div></div>
 <div class="voile" id="reg" hidden><div class="bte" id="regC"></div></div>
+<div class="voile" id="exo" hidden><div class="bte" id="exoC"></div></div>
+<div class="voile" id="for" hidden><div class="bte" id="forC"></div></div>
 <div class="voile" id="rap" hidden><div class="bte" id="rapC"></div></div>
 <div class="voile" id="aide" hidden><div class="bte"><h1 style="font-size:32px;line-height:1.1">Mode d’emploi</h1><ol>
 <li><div><b>Suivi des équipes</b><br>Chaque secouriste annonce ses déplacements. Notez son statut et sa position : la carte affiche votre tableau, pas la réalité.</div></li>
@@ -36,7 +38,13 @@
 <li><div><b>Interventions</b><br>Quand une intervention vous est annoncée, créez vous-même la fiche dans la partie Interventions : lieu, motif, puis assignez la personne qui l’a annoncée ou envoyez le secouriste le plus proche. Ensuite, notez l’identité et le bilan, décidez de l’orientation, puis clôturez.</div></li>
 <li><div><b>Transport et équipe médicale</b><br>Vers l’infirmerie : à pied, en golfette pour une victime assise, en ambulance pour une victime allongée. Les véhicules sont à l’infirmerie, sans conducteur : désignez un secouriste pour aller les chercher. L’équipe médicale a sa propre golfette et répond sur le canal Médecin.</div></li>
 <li><div><b>Caméras</b><br>Elles montrent ce qui se passe réellement : arrivée du secouriste, foule, ambulance. Une fiche ouvre directement la caméra la plus proche.</div></li>
-<li><div><b>Compte rendu</b><br>En fin de service, il donne les délais, la conformité de chaque intervention et la main courante.</div></li></ol><button class="gros vert" id="afin">Fermer</button></div></div>
-<script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/moyens.js"></script><script src="js/decors.js"></script><script src="js/cameras.js"></script><script src="js/interface.js"></script>
+<li><div><b>Prise de poste et relève</b><br>Au début, lisez les consignes et faites un essai radio avec chacun. À la fin, cochez ce que vous transmettez à l’équipe suivante.</div></li>
+<li><div><b>Messages incomplets</b><br>La radio peut couper des mots. Demandez de répéter, ou reformulez pour faire confirmer. Au téléphone, posez des questions pour trouver le lieu.</div></li>
+<li><div><b>Équipe et matériel</b><br>Appelez quelqu’un pour l’envoyer en pause, compléter son sac ou refaire un bilan. La page Équipe montre la fatigue, les repas et le matériel.</div></li>
+<li><div><b>Régie</b><br>Dans Spectacles, ou dans la fiche, vous pouvez faire retarder, arrêter ou annuler une représentation.</div></li>
+<li><div><b>Événement majeur</b><br>Choisissez ce type dans la fiche. Demandez des renforts au 15, classez les victimes décrites à la radio, puis décidez qui part en premier.</div></li>
+<li><div><b>Entraînement</b><br>« Exercices ciblés » lance un cas précis. « Poste formateur », dans le menu, permet à une autre personne de déclencher les incidents.</div></li>
+<li><div><b>Compte rendu</b><br>En fin de service : délais, conformité, frise avec réécoute des échanges et main courante. « Mes progrès » compare vos services.</div></li></ol><button class="gros vert" id="afin">Fermer</button></div></div>
+<script src="js/config.js"></script><script src="js/grille.js"></script><script src="js/scenarios.js"></script><script src="js/evenements.js"></script><script src="js/radio.js"></script><script src="js/moteur.js"></script><script src="js/moyens.js"></script><script src="js/realisme.js"></script><script src="js/majeur.js"></script><script src="js/formateur.js"></script><script src="js/formation.js"></script><script src="js/decors.js"></script><script src="js/cameras.js"></script><script src="js/interface.js"></script>
 </body>
 </html>
