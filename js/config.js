@@ -76,5 +76,5 @@ const ECRANS = [
   { id: 'E7', n: 'Village XVIIIe', l: 'village18', g: 'sud', p: [-7.4, 11, .2] }, { id: 'E8', n: 'Fort de l’An Mil', l: 'fort', g: 'sud', p: [9, 11, -.22] }, { id: 'E9', n: 'Cité médiévale', l: 'cite', g: 'sud', p: [-3.6, 15.5, .14] }, { id: 'E10', n: 'La Popina', l: 'popina', g: 'sud', p: [-9.4, 10.5, .22] }
 ];
 // Comptage des visiteurs : places par spectacle et visiteurs par jour. Ordres de grandeur inventés, à ajuster.
-const PLACES = { mousquetaire: 3000, lance: 3200, mime: 2300, panache: 2400, arthur: 1800, vikings: 3000, oiseaux: 3000, triomphe: 6500, mystere: 6500, noces: 4000 };
+const PLACES = { mousquetaire: 3000, lance: 4000, mime: 2000, panache: 2400, arthur: 1800, vikings: 3500, oiseaux: 3000, triomphe: 7000, mystere: 7000, noces: 10000 };
 const VISITEURS_JOUR = { noel: 9500, saison: 16500 };
