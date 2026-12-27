@@ -27,7 +27,7 @@ const Cam = {
     }
     // ailleurs : la journée, moins le public assis dans les spectacles, plus la vague de ceux qui viennent de finir à côté
     const assis = R.filter(r => t > r.t - 600 && t < r.t + r.d).length, jour = t01((h - 9.3) / 1.2) * t01((fin + .6 - h) / 1.3); let vague = 0; for (const r of R) { const f = (t - r.t - r.d) / 60; if (f > 0 && f < 25) { const d = Math.hypot(L(r.k).x - l.x, L(r.k).y - l.y) * METRE; vague = Math.max(vague, 24 * t01(1.25 - d / 320) * t01(f / 4) * t01((25 - f) / 14)); } }
-    let n = (l.t === 'resto' ? 5 + 34 * bosse(12.7, .75) + 9 * bosse(16.3, .8) + 16 * bosse(19, .6) : 21) * Math.max(.18, jour) * Math.max(.5, 1 - assis * .13); if (k === 'entree') n = 6 + 38 * bosse(10, .7) + 36 * bosse(fin + .25, .45) + 5 * jour;
+    let n = (l.t === 'resto' ? 5 + 34 * bosse(12.7, .75) + 9 * bosse(16.3, .8) + 16 * bosse(19, .6) : 21) * Math.max(.18, jour) * Math.max(.5, 1 - assis * .13) * Math.min(1.25, S.jf || 1); if (k === 'entree') n = 6 + 38 * bosse(10, .7) + 36 * bosse(fin + .25, .45) + 5 * jour;
     return this.consignes(k, { n: Math.round(Math.min(48, Math.max(2, n + vague))), pub: 0, att: l.t === 'resto' ? .45 : .12 });
   },
   // Le public réagit aux écrans : zone à éviter, évacuation, mise à l'abri

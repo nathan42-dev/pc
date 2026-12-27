@@ -9,14 +9,15 @@ const Re = {
     for (const a of S.ag) Object.assign(a, { bat: ent(78, 100), rad: 'ok', kit: { o2: 100, pans: 6 }, fat: 0, repas: S.o.h0 >= 13 ? 1 : 0 });
     if (on('meteo')) { const l = Object.keys(METEO).filter(k => METEO[k].f === undefined || METEO[k].f === S.P.froid); let k = pick(l.filter(x => !METEO[x].air)), t = S.t; S.met = { k, t, T: this.temp(k) }; for (let n = 0; n < 3; n++) { t += ent(75, 170) * 60; if (t > S.fin - 1800) break; const s = pick(l.filter(x => x !== k)), h = t; k = s; if (METEO[s].a) S.plan.push({ t: h - 1500, f: () => appelTel('Service météo', `${METEO[s].a} vers ${heure(h)}. Prévenez vos équipes.`, { info: 1 }) }); S.plan.push({ t: h, f: () => this.meteo(s) }); if (METEO[s].air) { const z = h + ent(30, 55) * 60; k = pick(l.filter(x => !METEO[x].air)); const q = k; S.plan.push({ t: z, f: () => { this.meteo(q); appelTel('Service météo', `C’est terminé pour ${{ orage: 'l’orage', vent: 'le vent', neige: 'la neige' }[s]}. ${METEO[q].n[0].toUpperCase() + METEO[q].n.slice(1)} pour la suite.`, { info: 1 }); } }); t = z; } } }
     const pc = S.ag.filter(a => a.role === 'sec' && a.etat === 'pc');
-    if (on('imprevus') && pc.length > 3 && Math.random() < .4) { const a = pick(pc), jour = Math.random() < .35; a.etat = 'abs'; const h = S.t + ent(25, 60) * 60; S.plan.push({ t: S.t + ent(40, 200), f: () => appelTel('Service du personnel', jour ? `${a.nom} est malade, ${a.sx === 'f' ? 'elle' : 'il'} ne viendra pas aujourd’hui. Pensez à couvrir son spectacle.` : `${a.nom} vient d’appeler, ${a.sx === 'f' ? 'elle' : 'il'} sera en retard. Arrivée vers ${heure(h)}.`, { info: 1 }) }); if (!jour) S.plan.push({ t: h, f: () => { a.etat = 'pc'; a.canal = 'PC'; placer(a, 'pc'); appelAg(a, 'pc', 'Je viens d’arriver au PC, désolé pour le retard.', { tabl: { etat: 'pc', lieu: 'pc', canal: 'PC' } }); } }); }
+    if (on('imprevus') && pc.length > 3 && Math.random() < .4) { const a = pick(pc), jour = Math.random() < .35; a.etat = 'abs'; const h = S.t + ent(25, 60) * 60; S.plan.push({ t: S.t + ent(40, 200), f: () => appelTel('Service du personnel', jour ? `${a.nom} est malade, ${a.sx === 'f' ? 'elle' : 'il'} ne viendra pas aujourd’hui. Pensez à changer le planning.` : `${a.nom} vient d’appeler, ${a.sx === 'f' ? 'elle' : 'il'} sera en retard. Arrivée vers ${heure(h)}.`, { info: 1 }) }); if (!jour) S.plan.push({ t: h, f: () => { a.etat = 'pc'; a.canal = 'PC'; placer(a, 'pc'); appelAg(a, 'pc', 'Je viens d’arriver au PC, désolé pour le retard.', { tabl: { etat: 'pc', lieu: 'pc', canal: 'PC' } }); } }); }
     if (on('radio') && pc.length) { const d = pc.filter(a => a.etat === 'pc'); if (d.length && Math.random() < .6) pick(d).rad = 'mauvaise'; if (d.length && Math.random() < .5) pick(d).bat = ent(8, 16); }
     if (on('materiel') && pc.length && Math.random() < .6) { const a = pick(pc); Math.random() < .5 ? a.kit.o2 = 30 : a.kit.pans = 1; }
     if (on('prise')) { S.prise = { lu: 0, r: {} }; S.cons = this.consignes(); }
   },
   consignes() {
     const p = S.reps[0], c = [`${S.reps.length} représentations. Première : ${court(p?.k)} à ${heure(p?.t || S.t)}.`, `Météo : ${METEO[S.met.k].n}, ${S.met.T} degrés.${METEO[S.met.k].al < .9 ? ' Allées glissantes, déplacements plus lents.' : ''}`];
-    c.push(pick(['Groupes scolaires attendus dans la matinée : beaucoup d’adolescents.', 'Forte affluence prévue, surveillez les sorties de spectacle.', 'Un car de personnes âgées est attendu en fin de matinée.', 'Travaux près de l’accès secours : faites toujours guider le SAMU.', 'Journée calme annoncée, profitez-en pour faire tourner les pauses.'])); if (S.o.h0 < 13) c.push('Repas : 30 minutes par personne, entre 11 h 30 et 14 h 30.'); return c;
+    c.push({ calme: 'Journée calme annoncée : beaucoup de tribunes ne seront pas pleines.', normale: 'Fréquentation normale attendue.', forte: 'Forte affluence prévue : attendez-vous à des fermetures de spectacles.' }[S.jour]);
+    c.push(pick(['Groupes scolaires attendus dans la matinée : beaucoup d’adolescents.', 'Un car de personnes âgées est attendu en fin de matinée.', 'Travaux près de l’accès secours : faites toujours guider le SAMU.'])); if (S.o.h0 < 13) c.push('Repas : 30 minutes par personne, entre 11 h 30 et 14 h 30.'); return c;
   },
   // Essai radio d'une personne : on apprend l'état de sa radio et de son sac
   essai(a) {
@@ -46,7 +47,7 @@ const Re = {
     for (let i = 0; i < w.length; i++) { if (Math.random() < f) { i += ent(0, 2); if (o.at(-1) !== '…') o.push('…'); n++; } else o.push(w[i]); } if (!n) o.splice(ent(1, o.length - 2), 2, '…'); if (col) a._col = 1; return o.join(' ');
   },
   reformuler() { const v = S.conv, c = v?.call; if (!c?.dit) return; const t = (c.entendu || c.texte).replace(/\s*…\s*/g, ' … '); emettre(c.canal, 'PC', `Je reformule : ${t}`, 1); setTimeout(() => { if (S?.conv !== v) return; const bon = !/…/.test(c.entendu || ''); emettre(c.canal, c.ag?.nom || c.tel, bon ? 'C’est bien ça.' : `Non, je corrige. ${c.texte}`, 0, c.ag || { idx: 7, sx: 'f' }, 1); if (!bon) this.entendu(c, c.texte); UI.tout(); }, 1100); UI.tout(); },
-  entendu(c, x) { c.entendu = x; if (c.bilan && c.vrai) c.vrai.entendu = x; },
+  entendu(c, x) { c.entendu = x; if (c.stat) Releves.entendu(c); if (c.bilan && c.vrai) c.vrai.entendu = x; },
   radios(a, dt) {
     if (!on('radio') || a.etat === 'abs') return; if (a.etat === 'pc' || a.etat === 'pause') { a.bat = Math.min(100, a.bat + dt * .06); if (a.bat > 60) a.batD = 0; a.rad = 'ok'; } else a.bat = Math.max(0, a.bat - dt / 3600 * 8.5);
     if (a.bat < 14 && !a.batD && a.bat > 0 && a.role === 'sec' && a.etat !== 'inter') { if (appelAg(a, 'info', 'Ma batterie est presque vide. Est-ce que je peux passer en changer au PC ?', { info: 1 })) a.batD = 1; }
@@ -82,7 +83,7 @@ const Re = {
     if (on('pauses')) { a.fat = Math.max(0, Math.min(100, a.fat + dt / 3600 * (a.etat === 'pause' ? -70 : a.etat === 'pc' ? -4 : a.etat === 'inter' ? 26 : a.chem ? 17 : 9))); const h = S.t / 3600;
       if (!a.repas && h > 13.2 && !a.faim && libre && ['pc', 'poste'].includes(a.etat)) { if (appelAg(a, 'info', 'Je n’ai pas encore mangé. Quand est-ce que je peux prendre ma pause ?', { info: 1 })) a.faim = 1; }
       if (a.fat > 78 && !a.fatD && libre && ['pc', 'poste'].includes(a.etat)) { if (appelAg(a, 'info', 'Je commence à fatiguer. Une relève serait la bienvenue quand vous pourrez.', { info: 1 })) a.fatD = 1; }
-      if (a.etat === 'pause' && S.t > a.tPa) { a.repas = 1; a.etat = 'pc'; a.fait = 0; a.fatD = 0; appelAg(a, 'pc', 'Pause terminée, je suis disponible au PC.', { tabl: { etat: 'pc', lieu: 'pc' } }); } }
+      if (a.etat === 'pause' && S.t > a.tPa) { a.repas = 1; a.etat = 'pc'; a.fait = null; a.fatD = 0; appelAg(a, 'pc', 'Pause terminée, je suis disponible au PC.', { tabl: { etat: 'pc', lieu: 'pc' } }); } }
     if (on('materiel')) { if (!a.kitD && this.manque(a) && a.etat !== 'inter' && !a.chem && libre) { a.kitD = 1; dit(a, `PC pour ${a.nom}, ${this.manque(a)}. Je dois passer à l’infirmerie pour compléter.`); noter(a.nom, 'Matériel à compléter.', 'al'); } if (a.tRe && S.t > a.tRe) { a.tRe = 0; a.kit = { o2: 100, pans: 6 }; a.kitD = 0; dit(a, 'Matériel complet, je repars.'); retour(a); } }
   },
   consomme(i, a) {
@@ -101,7 +102,7 @@ const Re = {
   meteo(k) { S.met = { k, t: S.t, T: this.temp(k) }; noter('Météo', `${METEO[k].n[0].toUpperCase() + METEO[k].n.slice(1)}, ${S.met.T} degrés.`, METEO[k].air ? 'al' : ''); UI.sale = 1; },
   poids: m => METEO[S?.met?.k]?.w?.[m] || 1, texteMeteo: () => S.met ? `${METEO[S.met.k].n}, ${S.met.T} °C` : '',
   enCours: k => S.reps.find(r => r.k === k && S.t >= r.t && S.t < r.t + r.d), suivant: k => S.reps.find(r => r.k === k && r.t > S.t),
-  deplacer(k, f) { const av = blocs(k).map(b => b.d); f(); S.reps.sort((a, b) => a.t - b.t); const ap = blocs(k); for (const a of S.ag) { const n = av.indexOf(a.fait); if (n >= 0 && ap[n]) a.fait = ap[n].d; } },
+  deplacer(k, f) { f(); S.reps.sort((a, b) => a.t - b.t); Plan.completer(); },
   decision(x) { S.dec.push({ t: S.t, x }); noter('Régie', x); },
   btRegie(k) {
     if (!on('regie') || L(k)?.t !== 'spec' || !S.P.s[k]) return ''; const c = this.enCours(k), n = this.suivant(k), a = S.arret?.k === k && S.t - S.arret.t < 1800; const b = []; if (c) b.push(['arr', 'Faire arrêter la représentation']); if (a && !c) b.push(['rep', 'Autoriser la reprise']); if (n && n.t - S.t < 5400) b.push(['ret', `Retarder celle de ${heure(n.t)} de 10 min`], ['ann', `Annuler celle de ${heure(n.t)}`]); return b.length ? `<div class="r">${b.map(([x, t]) => `<button data-reg="${k}|${x}">${t}</button>`).join('')}</div>` : '';

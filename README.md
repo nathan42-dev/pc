@@ -26,8 +26,11 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 - **Poste formateur** : menu du jeu, « Poste formateur ». Un QR code et un code à 6 chiffres relient un téléphone ou un autre ordinateur (`formateur.html`). Le jeu doit être ouvert depuis son adresse en ligne. La mise en relation passe par le service public gratuit de PeerJS (`LIAISON` dans `js/config.js` pour en changer), puis les échanges vont directement d'un appareil à l'autre. Certains réseaux d'entreprise la bloquent.
 - Zones d'ombre radio, défibrillateurs, repères et événements majeurs : tout est fictif et se modifie dans `js/evenements.js`.
 - Les caméras montrent la situation réelle. L'affluence suit le programme : file avant un spectacle, vague à la sortie, restaurants pleins à midi, entrée chargée le matin et le soir. Le bouton « Caméra » d'une fiche ouvre la vue la plus proche. Un agent en déplacement apparaît aussi quand son trajet passe à moins de 45 m d'un lieu filmé. Les décors sont dessinés d'après des photos publiques des lieux ; l'emplacement des caméras est imaginaire.
+- Onglet Planning : un secouriste par séance, modifiable jusqu'au dernier moment. Un changement se transmet à la radio ou par le bouton « Transmettre sans radio ». Entre deux séances, le secouriste repasse par le PC, sauf s'il n'en a pas le temps.
+- Relevés des placeurs (onglet Visiteurs) : ils annoncent sur le canal du spectacle le remplissage, la fermeture et sa couleur (vert, jaune, rouge, violet, noir). Les relevés remplis par le PC font l'affluence finale du compte rendu. Une fermeture noire demande la sécurité.
+- La fréquentation du jour (calme, normale, forte ou au hasard) se choisit au démarrage.
 - « Autre écran », dans les caméras, ouvre une caméra ou la grille dans une fenêtre séparée, ou les envoie sur un téléphone (QR code ou code à 6 chiffres, avec PeerJS). Adresse directe sur le téléphone : `index.html#cameras`.
-- Onglet Visiteurs : comptage simulé des passages et du remplissage des spectacles. Capacités (`PLACES`) et visiteurs par jour (`VISITEURS_JOUR`) sont inventés et se règlent dans `js/config.js`.
+- Onglet Visiteurs : comptage simulé des passages et du remplissage des spectacles. Les capacités (`PLACES`) sont les chiffres arrondis publiés par le parc, les visiteurs par jour (`VISITEURS_JOUR`) sont inventés. Les deux se règlent dans `js/config.js`.
 - Onglet Écrans : dix panneaux d'information, visibles aux caméras, commandés un par un, par groupe ou tous ensemble. Emplacements et groupes : `ECRANS` et `GROUPES_ECRANS` dans `js/config.js`. Le public réagit aux messages.
 - Les caméras sont rendues en 3D : matériaux en relief, ombres du soleil selon l'heure et la saison, occlusion ambiante, reflets, météo et nuit éclairée. La qualité s'ajuste seule à l'ordinateur ; elle se règle dans Réglages, Caméras. Sans carte graphique, l'ancien dessin prend le relais. Pour que Chrome utilise la 3D, l'accélération graphique doit être activée dans ses paramètres, rubrique Système.
 - Réglages, « Fréquence des interventions » : de « Aucune » à une toutes les 5 minutes, modifiable en cours de service.
@@ -50,6 +53,8 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | `js/lib/` | PeerJS et qrcode-generator, licence MIT |
 | `js/cameras.js` | Images des caméras |
 | `js/mur.js` | Mur d'images, fenêtre séparée, caméras à distance |
+| `js/planning.js` | Planning des secouristes |
+| `js/releves.js` | Annonces des placeurs et relevés |
 | `js/flux.js` | Comptage des visiteurs |
 | `js/ecrans.js` | Écrans d'information et leurs messages |
 | `js/rendu3d.js` | Moteur de rendu 3D (WebGL 2) |

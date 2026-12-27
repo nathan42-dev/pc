@@ -112,6 +112,7 @@ const CIRC = {
 // * : moins de 35 ans, ^ : moins de 19 ans
 function circonstance(sc, lieu, v) { const c = CIRC[sc.c]; if (!c) return ''; const t = c[LIEUX[lieu].t] || [], x = pick([...c.tout, ...t, ...t, ...(S?.P.froid ? c.froid : [])].filter(z => z[0] === '^' ? v.age < 19 : z[0] === '*' ? v.age < 35 : 1)); return x ? ` C’est arrivé ${x.replace(/^[*^]/, '')}.` : ''; }
 
+const NOIR = 'Altercation, fermeture noire';
 const SCS = [
   { m: 'Enfant perdu', w: 7, dl: 8, du: 9, dit: e => pick([`Une maman ne retrouve plus son enfant, ${e.p}, ${e.a} ans, ${e.v}.`, `Un petit de ${e.a} ans pleure tout seul, il dit s’appeler ${e.p}, ${e.v}.`, `Des grands-parents ont perdu ${e.p}, ${e.a} ans, ${e.v}, à la sortie du spectacle.`, `Une classe vient de se recompter, il manque ${e.p}, ${e.a} ans, ${e.v}.`]), ok: 'Enfant retrouvé et rendu à sa famille.' },
   { m: 'Altercation', w: 5, dl: 6, du: 7, dit: () => pick(['Deux visiteurs en viennent aux mains dans la file d’attente.', 'Un groupe de jeunes se bouscule et le ton monte.', 'Un père de famille insulte une hôtesse, il refuse de partir.', 'Une dispute de couple tourne mal, il y a des cris.']), ok: 'Les personnes sont séparées et calmées.' },
@@ -124,7 +125,8 @@ const SCS = [
   { m: 'Animal échappé', w: 1.5, dl: 7, du: 9, dit: () => pick(['Une chèvre se promène au milieu des visiteurs.', 'Un chien court sans laisse et fait peur aux enfants.', 'Des oies bloquent l’allée.']), ok: 'Animal récupéré par les soigneurs.' },
   { m: 'Départ de feu', w: 1.5, dl: 4, du: 10, dit: () => pick(['Une poubelle fume, il y a une odeur de brûlé.', 'Une guirlande a fait des étincelles, ça sent le chaud.']), ok: 'Extinction faite avec un extincteur, zone refroidie et surveillée.' },
   { m: 'Obstacle ou dégât', w: 2, dl: 12, du: 8, dit: () => pick(['Une grosse branche est tombée dans l’allée.', 'Une barrière est couchée et quelqu’un va se blesser.', 'Il y a du verre cassé partout devant l’entrée.']), ok: 'Zone balisée et dégagée.' },
-  { m: 'Objet dangereux', w: 1.5, dl: 6, du: 7, dit: () => pick(['Un visiteur a un couteau à la ceinture, il dit que c’est son costume.', 'Des jeunes allument des pétards derrière la tribune.']), ok: 'Objet remis à la sécurité, personne n’est blessé.' }
+  { m: 'Objet dangereux', w: 1.5, dl: 6, du: 7, dit: () => pick(['Un visiteur a un couteau à la ceinture, il dit que c’est son costume.', 'Des jeunes allument des pétards derrière la tribune.']), ok: 'Objet remis à la sécurité, personne n’est blessé.' },
+  { m: 'Altercation, fermeture noire', w: 0, dl: 5, du: 10, dit: () => 'Énormément de visiteurs refusés, ils sont agressifs avec les placeurs.', ok: 'Les visiteurs refusés sont calmés et dispersés.' }
 ];
 
 // Tirage : les incidents déjà vus récemment, même lors d'un service précédent, deviennent très rares
