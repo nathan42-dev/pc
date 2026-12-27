@@ -31,7 +31,7 @@ function surChemin(P, l) { let i = 1; while (i < P.length - 1 && P[i].l < l) i++
 function nouveauService(o) {
   const P = PROGRAMMES[o.prog]; S = { o, P, t: o.h0 * 3600, t0: o.h0 * 3600, fin: o.h1 * 3600, vit: 1, ag: [], vrais: [], fiches: [], file: [], conv: null, canal: 'PC', journal: [], radio: [], reps: [], clos: [], couv: { ok: 0, tot: 0 }, tabOk: 0, tabN: 0, rates: 0, fuites: 0, prochPl: o.h0 * 3600 + 200 };
   Champ.c.clear(); const sp = Object.keys(P.s);
-  for (const k of sp) for (const h of P.s[k][1].split(/[\s,;]+/)) { const m = h.match(/^(\d{1,2})[:h](\d{2})$/); if (m) S.reps.push({ k, t: m[1] * 3600 + m[2] * 60, d: P.s[k][0] * 60, ok: 0, n: 0 }); } S.reps.sort((a, b) => a.t - b.t);
+  for (const k of sp) for (const h of P.s[k][1].split(/[\s,;]+/)) { const m = h.match(/^(\d{1,2})[:h](\d{2})$/); if (m) S.reps.push({ k, t: m[1] * 3600 + m[2] * 60, d: P.s[k][0] * 60, ok: 0, n: 0 }); } S.reps.sort((a, b) => a.t - b.t); Flux.init();
   o.sec.slice(0, sp.length).forEach((n, i) => ajoutAg(n, 'sec', 'pc', sp[i], i)); o.secu.forEach((n, i) => ajoutAg(n, 'secu', POSTES_SECU[i % POSTES_SECU.length], null, i + 20));
   // début en cours de journée : chacun est déjà à sa place
   for (const a of S.ag) if (a.role === 'sec') { const b = blocs(a.titu).find(b => S.t >= b.d - 60 && S.t < b.f - 300); if (b) { placer(a, a.titu); a.etat = 'poste'; a.canal = a.titu; a.fait = b.d; a.tab = { etat: 'poste', lieu: a.titu, de: a.titu, canal: a.titu, t: S.t }; } }
@@ -231,7 +231,7 @@ function avancer(dr) {
       else if (a.etat === 'poste' && a.lieu === a.titu && !blocs(a.titu).some(b => t < b.f)) finPoste(a); else if (a.etat === 'poste' && !blocs(a.titu).some(b => t > b.d - 1500 && t < b.f)) finPoste(a);
     } else if (a.mission && a.etat === 'poste' && !a.attend && S.conv?.ag !== a && !blocs(a.mission).some(b => t < b.f && t > b.d - 3600)) finPoste(a);
   }
-  Moyens.avancer(dt); Re.avancer(dt);
+  Moyens.avancer(dt); Re.avancer(dt); Flux.tic();
   const cv = S.conv; if (cv?.et === 'fini' && (!cv.call || cv.call.ack)) { const w = cv.call?.tabl || cv.tabl; if (!w || Object.entries(w).every(([k, v]) => cv.ag.tab[k] === v)) { cv.tf ??= t; if (t - cv.tf > 14) finConv(); } }
   for (const i of [...S.vrais]) majVrai(i);
   // relances des appels laissés sans réponse

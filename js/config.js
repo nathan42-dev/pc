@@ -67,3 +67,14 @@ const CAMERAS = {
 };
 // Options PeerJS du poste formateur à distance. Vide : service public gratuit de PeerJS pour la mise en relation.
 const LIAISON = {};
+// Écrans d'information visiteurs (emplacements fictifs). l : lieu filmé par une caméra, g : groupe,
+// p : position dans l'image de la caméra, en mètres [gauche/droite, profondeur, orientation en radians].
+const GROUPES_ECRANS = { nord: 'Nord, entrée et bourg', centre: 'Centre', sud: 'Sud, villages' };
+const ECRANS = [
+  { id: 'E1', n: 'Entrée du parc', l: 'entree', g: 'nord', p: [-8.6, 10.5, .22] }, { id: 'E2', n: 'Parvis du Mousquetaire', l: 'mousquetaire', g: 'nord', p: [-8.8, 10.5, .2] }, { id: 'E3', n: 'Bourg Bérard', l: 'bourg', g: 'nord', p: [-3.6, 13, .1] },
+  { id: 'E4', n: 'Parvis du Mime', l: 'mime', g: 'centre', p: [-9.6, 11, .22] }, { id: 'E5', n: 'La Roseraie', l: 'roseraie', g: 'centre', p: [-7.6, 9.4, .2] }, { id: 'E6', n: 'Parvis du Dernier Panache', l: 'panache', g: 'centre', p: [-6.6, 13, .16] },
+  { id: 'E7', n: 'Village XVIIIe', l: 'village18', g: 'sud', p: [-7.4, 11, .2] }, { id: 'E8', n: 'Fort de l’An Mil', l: 'fort', g: 'sud', p: [9, 11, -.22] }, { id: 'E9', n: 'Cité médiévale', l: 'cite', g: 'sud', p: [-3.6, 15.5, .14] }, { id: 'E10', n: 'La Popina', l: 'popina', g: 'sud', p: [-9.4, 10.5, .22] }
+];
+// Comptage des visiteurs : places par spectacle et visiteurs par jour. Ordres de grandeur inventés, à ajuster.
+const PLACES = { mousquetaire: 3000, lance: 3200, mime: 2300, panache: 2400, arthur: 1800, vikings: 3000, oiseaux: 3000, triomphe: 6500, mystere: 6500, noces: 4000 };
+const VISITEURS_JOUR = { noel: 9500, saison: 16500 };

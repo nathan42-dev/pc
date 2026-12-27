@@ -18,7 +18,7 @@ const EXOS = {
 const Formation = {
   exo: null,
 init() {
-    Liaison.init(null); Liaison.recu = this.recevoir = d => { if (d.pour && d.pour !== Liaison.id) return; this.vu = Date.now(); if (d.c && typeof d.c === 'object') try { Re.cmd(d.c); } catch (e) { console.error(e); } this.etat(); };
+    Liaison.init(null); Liaison.recu = this.recevoir = d => { if (d.pour && d.pour !== Liaison.id) return; if (d.qui === 'cam') { if (!Distance.actif()) Distance.vite(); Distance.vu = Date.now(); return; } this.vu = Date.now(); if (d.c && typeof d.c === 'object') try { Re.cmd(d.c); } catch (e) { console.error(e); } this.etat(); };
     setInterval(() => { if (this.suivi() || this.pan) this.etat(); }, 1200); if (Date.now() - lire('relier', 0) < 432e5) Liaison.heberger();
     // Onglet du jeu à l'arrière-plan : le service continue tant qu'un formateur est relié.
     try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)']))); w.onmessage = () => arrierePlan(); w.onerror = () => { }; } catch { } setInterval(() => arrierePlan(), 1000);

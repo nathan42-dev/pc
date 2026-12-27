@@ -28,8 +28,8 @@ const Liaison = {
   },
   // Côté formateur : rejoint le jeu qui affiche ce code
   async rejoindre(code) {
-    this.couper(); this.code = code; this.dire('ouverture'); try { await this.charger('js/lib/peerjs.min.js'); } catch { return this.dire('sansreseau'); } if (this.role !== 'formateur' || this.code !== code) return;
-    const p = this.pair = new Peer(LIAISON), refaire = (e, t = 4000) => { if (this.pair !== p) return; this.couper(); this.dire(e); this.rt = setTimeout(() => { if (this.role === 'formateur' && this.code === code) this.rejoindre(code); }, t); };
+    this.couper(); this.code = code; this.dire('ouverture'); try { await this.charger('js/lib/peerjs.min.js'); } catch { return this.dire('sansreseau'); } if (this.role === 'jeu' || this.code !== code) return;
+    const p = this.pair = new Peer(LIAISON), refaire = (e, t = 4000) => { if (this.pair !== p) return; this.couper(); this.dire(e); this.rt = setTimeout(() => { if (this.role !== 'jeu' && this.code === code) this.rejoindre(code); }, t); };
     p.on('open', () => { const c = p.connect('pcsecours-fr-' + code, { reliable: true }), t = setTimeout(() => refaire('bloque'), 15000); c.on('open', () => { clearTimeout(t); this.fils = [c]; this.g('codeF', code); this.dire('relie'); this.envoyer({ vers: 'jeu' }); }); c.on('data', this.entrer); c.on('close', () => { clearTimeout(t); refaire('perdu', 1500); }); p.on('error', () => clearTimeout(t)); });
     p.on('error', e => refaire(e.type === 'peer-unavailable' ? 'inconnu' : 'sansreseau'));
   },
