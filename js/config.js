@@ -75,6 +75,7 @@ const ECRANS = [
   { id: 'E4', n: 'Parvis du Mime', l: 'mime', g: 'centre', p: [-9.6, 11, .22] }, { id: 'E5', n: 'La Roseraie', l: 'roseraie', g: 'centre', p: [-7.6, 9.4, .2] }, { id: 'E6', n: 'Parvis du Dernier Panache', l: 'panache', g: 'centre', p: [-6.6, 13, .16] },
   { id: 'E7', n: 'Village XVIIIe', l: 'village18', g: 'sud', p: [-7.4, 11, .2] }, { id: 'E8', n: 'Fort de l’An Mil', l: 'fort', g: 'sud', p: [9, 11, -.22] }, { id: 'E9', n: 'Cité médiévale', l: 'cite', g: 'sud', p: [-3.6, 15.5, .14] }, { id: 'E10', n: 'La Popina', l: 'popina', g: 'sud', p: [-9.4, 10.5, .22] }
 ];
-// Comptage des visiteurs : places par spectacle et visiteurs par jour. Ordres de grandeur inventés, à ajuster.
+// Comptage des visiteurs. PLACES : capacités arrondies publiées par le parc (décembre 2026). Arthur : tribune agrandie en 2025, sources entre 1 500 et 2 000.
+// Mystère de Noël : même arène que le Signe du Triomphe. VISITEURS_JOUR : valeurs inventées, à ajuster (le parc annonce 3 000 à 30 000 selon les jours).
 const PLACES = { mousquetaire: 3000, lance: 4000, mime: 2000, panache: 2400, arthur: 1800, vikings: 3500, oiseaux: 3000, triomphe: 7000, mystere: 7000, noces: 10000 };
 const VISITEURS_JOUR = { noel: 9500, saison: 16500 };
