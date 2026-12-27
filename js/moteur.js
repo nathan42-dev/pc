@@ -65,14 +65,14 @@ function appelAg(a, sujet, texte, o = {}) { if (a.etat === 'abs' || a.muet) retu
 function appelTel(de, texte, o = {}) { S.file.push({ id: 'c' + UID++, tel: de, canal: 'TEL', texte, t: S.t, rel: 0, ...o }); Son.tel(); UI.sale = 1; }
 function repondre(id) {
   const c = S.file.find(f => f.id === id); if (!c) return; if (S.conv) finConv(); S.file = S.file.filter(f => f !== c); S.canal = c.canal; S.dt = (S.dt || 0) + S.t - c.t; S.dn = (S.dn || 0) + 1; const v = S.conv = { ag: c.ag, call: c, et: 'dit', tel: c.tel }, a = c.ag;
-  const parle = () => { Re.entendu(c, emettre(c.canal, a?.nom || c.tel, c.texte, 0, a || (c.lg ? undefined : { idx: 7, sx: 'f' }))); c.dit = 1; if (c.stat) Releves.entendu(c); v.et = 'dit'; if (c.vrai) annoncer(c.vrai, a, c.tel); UI.tout(); };
+  const parle = () => { Re.entendu(c, emettre(c.canal, a?.nom || c.tel, c.texte, 0, a || (c.lg ? undefined : { idx: 7, sx: 'f' }))); c.dit = 1; if (c.stat) Releves.entendu(c); if (c.dem) c.dem.ent = 1; v.et = 'dit'; if (c.vrai) annoncer(c.vrai, a, c.tel); UI.tout(); };
   if (a) a.attend = 0; const conf = a?.role === 'sec' && partage(c.canal) && ['inter', 'bilan', 'attente', 'fin'].includes(c.sujet);
   emettre(c.canal, 'PC', a ? (conf && S.o.bascule === 'auto' ? `${a.nom} pour le PC, passez sur le canal Secours.` : `${a.nom} pour le PC, parlez.`) : c.canal === 'TEL' ? 'PC secours, j’écoute.' : 'PC secours, parlez.', 1);
   setTimeout(() => { if (S?.conv !== v) return; if (conf) { if (S.o.bascule !== 'auto') emettre(c.canal, a.nom, 'J’ai une information au sujet d’une victime. Quel canal ?', 0, a); surPartage(a, parle); } else parle(); }, 700); UI.tout();
 }
 function acquitter(neg) {
   const v = S.conv, c = v?.call; if (!c || c.ack) return; c.ack = 1; if (neg) { emettre(c.canal, 'PC', 'Négatif, restez en poste, je vous rappelle.', 1); c.non?.(); }
-  else { emettre(c.canal, 'PC', c.ag ? `Bien reçu ${c.ag.nom}.` : c.stat ? (c.vrai ? 'Bien reçu, j’envoie la sécurité.' : 'Bien reçu, c’est noté.') : partage(c.canal) ? 'Bien reçu, je déclenche un secouriste.' : c.info ? 'Bien reçu, je m’en occupe.' : 'Bien reçu, j’envoie quelqu’un.', 1); c.oui?.(); }
+  else { emettre(c.canal, 'PC', c.ag ? `Bien reçu ${c.ag.nom}.` : c.dem ? 'Bien reçu, je m’occupe des écrans.' : c.stat ? (c.vrai ? 'Bien reçu, j’envoie la sécurité.' : 'Bien reçu, c’est noté.') : partage(c.canal) ? 'Bien reçu, je déclenche un secouriste.' : c.info ? 'Bien reçu, je m’en occupe.' : 'Bien reçu, j’envoie quelqu’un.', 1); c.oui?.(); }
   if (S.o.assiste && c.tabl && !neg) { noterTab(c.ag, c.tabl); } v.et = c.bilan ? 'orient' : 'fini'; UI.tout();
 }
 function finConv() { const c = S.conv?.call; if (c && !c.ack) { if (c.dit) { c.ack = 1; c.oui?.(); } else { S.file.unshift(c); if (c.ag) { c.ag.attend = c.id; c.canal = c.ag.canal; } } } const a = S.conv?.ag; S.conv = null; if (a && a.role === 'sec' && a.canal === 'PC' && !a.reste && !(a.etat === 'inter' && a.vr && !a.vr.fini) && domicile(a) !== 'PC') { emettre('PC', a.nom, `Je repasse sur le canal ${nomCanal(domicile(a))}.`); setCanal(a, domicile(a)); } UI.sale = 1; }
@@ -231,7 +231,7 @@ function avancer(dr) {
       Plan.agir(a);
     } else if (a.mission && a.etat === 'poste' && !a.attend && S.conv?.ag !== a && !S.reps.some(r => r.k === a.mission && t < Plan.fin(r) && t > Plan.arr(r) - 3600)) finPoste(a);
   }
-  Moyens.avancer(dt); Re.avancer(dt); Flux.tic(); Releves.tic();
+  Moyens.avancer(dt); Re.avancer(dt); Flux.tic(); Releves.tic(); Ecrans.demandes();
   const cv = S.conv; if (cv?.et === 'fini' && (!cv.call || cv.call.ack)) { const w = cv.call?.tabl || cv.tabl; if (!w || Object.entries(w).every(([k, v]) => cv.ag.tab[k] === v)) { cv.tf ??= t; if (t - cv.tf > 14) finConv(); } }
   for (const i of [...S.vrais]) majVrai(i);
   // relances des appels laissés sans réponse
