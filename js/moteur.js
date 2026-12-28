@@ -38,15 +38,16 @@ function nouveauService(o) {
   for (const a of S.ag) if (a.role === 'sec') { const b = Plan.reps(a).find(r => S.t >= Plan.arr(r) - 60 && S.t < Plan.fin(r) - 300); if (b) { a.titu = b.k; placer(a, a.titu); a.etat = 'poste'; a.canal = a.titu; a.fait = b; a.tab = { etat: 'poste', lieu: a.titu, de: a.titu, canal: a.titu, t: S.t }; } }
   Moyens.init(); if (o.re) Re.debut(); else S.plan = []; planifier('med', .5); planifier('secu', .6); noter('PC', `Prise de service. ${S.ag.filter(a => a.role === 'sec').length} secouristes, ${o.secu.length} agents de sécurité. ${S.reps.length} représentations.`);
 }
-function ajoutAg(nom, role, lieu, titu, idx) { const c = role === 'secu' ? 'SECU' : 'PC', a = { id: 'g' + UID++, nom, role, titu, idx, sx: /[ea]$/i.test(norm(nom)) && !/^(karim|nathan)$/i.test(nom) ? 'f' : 'h', etat: role === 'secu' ? 'libre' : 'pc', lieu, canal: c, chem: null, fait: 0, mission: null }; placer(a, lieu); a.tab = { etat: a.etat, lieu, de: lieu, canal: c, t: S.t }; S.ag.push(a); }
+function ajoutAg(nom, role, lieu, titu, idx) { const c = role === 'secu' ? 'SECU' : 'PC', a = { id: 'g' + UID++, nom, role, titu, idx, sx: genre(nom), etat: role === 'secu' ? 'libre' : 'pc', lieu, canal: c, chem: null, fait: 0, mission: null }; placer(a, lieu); a.tab = { etat: a.etat, lieu, de: lieu, canal: c, t: S.t }; S.ag.push(a); }
 // Fréquences choisies par l'opérateur : une intervention toutes les N minutes en moyenne, 0 = aucune
 function planifier(g, m = 1) { const f = +(g === 'med' ? S.o.fMed : S.o.fSecu), t = f ? S.t + f * 60 * m * (.55 + Math.random() * .9) : 1e12; if (g === 'med') S.prochain = t; else S.prochSecu = t; }
 const placer = (a, k) => { a.x = L(k).x; a.y = L(k).y; a.lieu = k; };
 const nomCanal = c => c === 'PC' ? 'Secours' : c === 'SECU' ? 'Sécurité' : c === 'MED' ? 'Médecin' : c === 'TEL' ? 'Téléphone' : court(c);
 function noter(qui, x, cls = '') { S.journal.push({ t: S.t, qui, x, cls }); }
 function emettre(canal, de, x, moi, ag, net) {
-  if (!moi && !net && ag?.id && canal !== 'TEL') { ag.der = x; x = Re.brouille(ag, x); } S.radio.push({ t: S.t, canal, de, x, moi, ix: ag?.idx, sx: ag?.sx }); if (S.radio.length > 4000) S.radio.shift(); if (ag?._col) { ag._col = 0; S.radio.push({ t: S.t, canal, de: '…', x: 'Deux personnes ont parlé en même temps.' }); }
-  if (moi) Son.emet(); else { Son.souffle(.14); if (ag) Voix.dire(x, ag.idx, ag.sx); } return x; }
+  if (canal === 'TEL' && ag?.idx === 7) { const c = S.conv?.call; if (c) { c.vox ??= [10 + Math.floor(Math.random() * 40), Math.random() < .5 ? 'f' : 'h']; ag = { ...ag, idx: c.vox[0], sx: c.vox[1] }; } } // chaque appelant a sa voix
+  if (!moi && !net && ag?.id && canal !== 'TEL') { ag.der = x; x = Re.brouille(ag, x); } S.radio.push({ t: S.t, canal, de, x, moi, ix: ag?.idx, sx: ag?.sx, lg: ag?.lg }); if (S.radio.length > 4000) S.radio.shift(); if (ag?._col) { ag._col = 0; S.radio.push({ t: S.t, canal, de: '…', x: 'Deux personnes ont parlé en même temps.' }); }
+  if (moi) Son.emet(); else { if (!ag || !Voix.on || !Voix.r.fx) Son.souffle(.14); if (ag) Voix.dire(x, ag.idx, ag.sx, { canal, nom: ag.nom, lg: ag.lg }); } return x; }
 
 // ---------- Canaux ----------
 // Les placeurs écoutent aussi le canal d'un spectacle. Le canal « Secours » est réservé aux secouristes.
@@ -65,7 +66,7 @@ function appelAg(a, sujet, texte, o = {}) { if (a.etat === 'abs' || a.muet) retu
 function appelTel(de, texte, o = {}) { S.file.push({ id: 'c' + UID++, tel: de, canal: 'TEL', texte, t: S.t, rel: 0, ...o }); Son.tel(); UI.sale = 1; }
 function repondre(id) {
   const c = S.file.find(f => f.id === id); if (!c) return; if (S.conv) finConv(); S.file = S.file.filter(f => f !== c); S.canal = c.canal; S.dt = (S.dt || 0) + S.t - c.t; S.dn = (S.dn || 0) + 1; const v = S.conv = { ag: c.ag, call: c, et: 'dit', tel: c.tel }, a = c.ag;
-  const parle = () => { Re.entendu(c, emettre(c.canal, a?.nom || c.tel, c.texte, 0, a || (c.lg ? undefined : { idx: 7, sx: 'f' }))); c.dit = 1; if (c.stat) Releves.entendu(c); if (c.dem) c.dem.ent = 1; v.et = 'dit'; if (c.vrai) annoncer(c.vrai, a, c.tel); UI.tout(); };
+  const parle = () => { Re.entendu(c, emettre(c.canal, a?.nom || c.tel, c.texte, 0, a || { idx: 7, sx: 'f', lg: c.lg || undefined })); c.dit = 1; if (c.stat) Releves.entendu(c); if (c.dem) c.dem.ent = 1; v.et = 'dit'; if (c.vrai) annoncer(c.vrai, a, c.tel); UI.tout(); };
   if (a) a.attend = 0; const conf = a?.role === 'sec' && partage(c.canal) && ['inter', 'bilan', 'attente', 'fin'].includes(c.sujet);
   emettre(c.canal, 'PC', a ? (conf && S.o.bascule === 'auto' ? `${a.nom} pour le PC, passez sur le canal Secours.` : `${a.nom} pour le PC, parlez.`) : c.canal === 'TEL' ? 'PC secours, j’écoute.' : 'PC secours, parlez.', 1);
   setTimeout(() => { if (S?.conv !== v) return; if (conf) { if (S.o.bascule !== 'auto') emettre(c.canal, a.nom, 'J’ai une information au sujet d’une victime. Quel canal ?', 0, a); surPartage(a, parle); } else parle(); }, 700); UI.tout();
@@ -76,7 +77,7 @@ function acquitter(neg) {
   if (S.o.assiste && c.tabl && !neg) { noterTab(c.ag, c.tabl); } v.et = c.bilan ? 'orient' : 'fini'; UI.tout();
 }
 function finConv() { const c = S.conv?.call; if (c && !c.ack) { if (c.dit) { c.ack = 1; c.oui?.(); } else { S.file.unshift(c); if (c.ag) { c.ag.attend = c.id; c.canal = c.ag.canal; } } } const a = S.conv?.ag; S.conv = null; if (a && a.role === 'sec' && a.canal === 'PC' && !a.reste && !(a.etat === 'inter' && a.vr && !a.vr.fini) && domicile(a) !== 'PC') { emettre('PC', a.nom, `Je repasse sur le canal ${nomCanal(domicile(a))}.`); setCanal(a, domicile(a)); } UI.sale = 1; }
-function repeter() { const c = S.conv?.call, a = S.conv?.ag; if (c && !c.ack || c && !a) { emettre(c.canal, 'PC', 'Répétez.', 1); const x = c.ag && Math.random() < .2 ? Re.brouille(c.ag, c.texte) : c.texte; Re.entendu(c, x); emettre(c.canal, c.ag?.nom || c.tel, 'Je répète. ' + x, 0, c.ag || (c.lg ? undefined : { idx: 7, sx: 'f' }), 1); UI.tout(); } else if (a?.der) { emettre(a.canal, 'PC', 'Répétez.', 1); emettre(a.canal, a.nom, 'Je répète. ' + a.der, 0, a, 1); UI.tout(); } }
+function repeter() { const c = S.conv?.call, a = S.conv?.ag; if (c && !c.ack || c && !a) { emettre(c.canal, 'PC', 'Répétez.', 1); const x = c.ag && Math.random() < .2 ? Re.brouille(c.ag, c.texte) : c.texte; Re.entendu(c, x); emettre(c.canal, c.ag?.nom || c.tel, 'Je répète. ' + x, 0, c.ag || { idx: 7, sx: 'f', lg: c.lg || undefined }, 1); UI.tout(); } else if (a?.der) { emettre(a.canal, 'PC', 'Répétez.', 1); emettre(a.canal, a.nom, 'Je répète. ' + a.der, 0, a, 1); UI.tout(); } }
 
 // ---------- Appels sortants ----------
 const surCanal = (a, canal) => a.canal === canal && a.etat !== 'abs' && !a.muet;

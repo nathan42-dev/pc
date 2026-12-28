@@ -61,7 +61,9 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | `js/geo3d.js` | Volumes : bâtiments, végétation, personnes, véhicules |
 | `js/cameras3d.js` | Lumière, météo et mise en scène des caméras 3D |
 | `js/decors.js` | Décor de chaque lieu filmé |
-| `js/radio.js` | Voix, micro, sons, IA |
+| `js/radio.js` | Sons de la radio, IA |
+| `js/voix.js` | Voix, effet radio, micro |
+| `js/voix-moteur.js` | Synthèse vocale Piper, en tâche de fond |
 | `js/interface.js`, `css/style.css` | Affichage |
 | `js/apparence.js`, `css/apparences.css` | Apparences au choix et logo. Le logo se charge dans le jeu (Menu, Apparence) et reste dans le navigateur : ne le déposez pas dans le dépôt |
 
@@ -77,6 +79,15 @@ Sans IA, tout fonctionne avec des dialogues écrits. L'IA ajoute les questions l
 - **API Claude**, payante : collez votre clé dans Réglages. Elle reste dans votre navigateur.
 
 N'écrivez jamais une clé, ni le nom d'un vrai collègue ou d'une vraie victime, dans les fichiers du dépôt : il peut être public.
+
+## Voix de la radio
+
+Dans Réglages, « Voix de la radio », deux choix :
+
+- **Voix du navigateur** : le jeu prend d'abord les voix naturelles. Microsoft Edge en propose plusieurs en français. Le souffle et les clics s'ajoutent autour de la parole.
+- **Voix naturelles Piper** : la voix elle-même passe dans l'effet radio. Chaque voix se télécharge une fois (63 à 77 Mo) et reste dans le navigateur. Il faut ouvrir le jeu en ligne (GitHub Pages), pas depuis le disque.
+
+Les voix ne sont pas dans ce dépôt : le navigateur les prend sur https://huggingface.co/rhasspy/piper-voices. Licences indiquées par leurs auteurs : Siwis CC BY 4.0, Jessica et Pierre (UPMC) CC BY-SA 4.0, Tom AGPL v3. Pour Gilles, voir sa fiche sur cette même page. Le moteur utilise onnxruntime-web et @diffusionstudio/piper-wasm, chargés depuis jsDelivr.
 
 ## Carte
 
