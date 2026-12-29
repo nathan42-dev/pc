@@ -51,7 +51,7 @@ const PROGRAMMES = {
     mousquetaire: [32, '11:00 14:45 16:00'], panache: [34, '11:15 14:15 15:30 17:30'], mime: [28, '09:45 11:00 12:15 15:00'], arthur: [22, '10:45 11:45 15:30 18:30'] } }
 };
 // Équipe fictive par défaut. Un secouriste par spectacle, dans l'ordre du programme.
-const EQUIPE = { secouristes: ['Nathan', 'Léa', 'Hugo', 'Manon', 'Bastien', 'Chloé', 'Romain', 'Élise'], securite: ['Marc', 'Sonia', 'Yann', 'Karim', 'Julie'] };
+const EQUIPE = { secouristes: ['Nathan', 'Léa', 'Hugo', 'Manon', 'Bastien', 'Chloé', 'Romain', 'Élise'], securite: ['Marc', 'Sonia', 'Yann', 'Karim', 'Julie'], incendie: ['Thierry', 'Sandra', 'Damien'] };
 // Moyens basés à l'infirmerie. v : vitesse en m/s, prep : secondes entre la prise du véhicule et le départ, charge : secondes pour installer la victime.
 const MOYENS = {
   golf: { n: 'Golfette', v: 4, prep: 60, charge: 60 },
@@ -59,6 +59,25 @@ const MOYENS = {
   med: { n: 'Équipe médicale', v: 4, prep: 60 } // elle a sa propre golfette, avec le matériel médical
 };
 const POSTES_SECU = ['entree', 'bourg', 'roseraie', 'cite', 'popina'];
+// Sécurité incendie. Tout est fictif : ce n'est pas l'installation réelle du parc.
+// tempo : minutes avant l'évacuation automatique si personne n'a vérifié. levee : secondes de recherche sur place. pompiers : minutes jusqu'à l'accès secours.
+const POSTES_INC = ['pc', 'roseraie', 'fort'];
+const INCENDIE = { tempo: 5, levee: [40, 95], pompiers: [9, 13] };
+// Types : opt fumée, lin fumée en grand volume, th chaleur, flm flammes, gaz et tmp capteurs, dm bouton manuel. Une ligne par élément : [local, type].
+const MODELES_DET = {
+  salle: [['Hall d’accueil', 'opt'], ['Salle, côté gauche', 'lin'], ['Salle, côté droit', 'lin'], ['Dessus de scène', 'opt'], ['Local machinerie', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Loges et costumes', 'opt'], ['Entrée du public', 'dm'], ['Coulisses', 'dm']],
+  tribune: [['Dessous de tribune', 'opt'], ['Local machinerie', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Local des effets de flammes', 'flm'], ['Loges et costumes', 'opt'], ['Entrée des tribunes', 'dm'], ['Coulisses', 'dm']],
+  resto: [['Cuisine', 'th'], ['Cuisine', 'gaz'], ['Salle', 'opt'], ['Réserve', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Sortie de secours', 'dm'], ['Cuisine', 'dm']],
+  parcours: [['Première salle', 'opt'], ['Dernière salle', 'opt'], ['Local machinerie', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Entrée', 'dm'], ['Sortie', 'dm']],
+  village: [['Boutiques', 'opt'], ['Ateliers des artisans', 'opt'], ['Réserve', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Boutiques', 'dm']],
+  technique: [['Local machinerie', 'opt'], ['Local électrique', 'opt'], ['Local électrique', 'tmp'], ['Local machinerie', 'dm']],
+  bureau: [['Couloir', 'opt'], ['Local électrique', 'opt'], ['Couloir', 'dm']]
+};
+const DETECTION = {
+  mousquetaire: 'salle', mime: 'salle', panache: 'salle', lance: 'tribune', arthur: 'tribune', vikings: 'tribune', oiseaux: 'tribune', triomphe: 'tribune', noces: 'technique',
+  chateau: 'parcours', royaume: 'parcours', perouse: 'parcours', verdun: 'parcours', entree: 'village', bourg: 'village', village18: 'village', fort: 'village', cite: 'village', lafontaine: 'technique', roseraie: 'technique', jets: 'technique',
+  orangerie: 'resto', madelon: 'resto', mijoterie: 'resto', etang: 'resto', ventres: 'resto', relais: 'resto', chaudron: 'resto', popina: 'resto', pc: 'bureau', infirmerie: 'bureau'
+};
 // Lieux filmés (emplacements fictifs). Pas de caméra à l'infirmerie ni au PC. Le décor de chaque vue est indiqué à droite.
 const CAMERAS = {
   mousquetaire: 'salle', panache: 'salle', mime: 'salle', lance: 'tribune', arthur: 'tribune', vikings: 'tribune', oiseaux: 'tribune', triomphe: 'tribune', mystere: 'tribune', noces: 'lac',

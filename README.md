@@ -34,6 +34,7 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 - Onglet Écrans : dix panneaux d'information, visibles aux caméras, commandés un par un, par groupe ou tous ensemble. Emplacements et groupes : `ECRANS` et `GROUPES_ECRANS` dans `js/config.js`. Le public réagit aux messages. « Accès terminé » est demandé par les placeurs : d'abord loin du spectacle (temps de marche), puis partout quand c'est plein. Affiché trop tôt et trop près, il fait perdre des spectateurs.
 - Les caméras sont rendues en 3D : matériaux en relief, ombres du soleil selon l'heure et la saison, occlusion ambiante, reflets, météo et nuit éclairée. La qualité s'ajuste seule à l'ordinateur ; elle se règle dans Réglages, Caméras. Sans carte graphique, l'ancien dessin prend le relais. Pour que Chrome utilise la 3D, l'accélération graphique doit être activée dans ses paramètres, rubrique Système.
 - Réglages, « Fréquence des interventions » : de « Aucune » à une toutes les 5 minutes, modifiable en cours de service.
+- **Sécurité incendie** (onglet Incendie) : plus de 200 détecteurs, capteurs et boutons manuels, sur une carte où l'on voit et gère chaque élément. Quand un détecteur sonne, envoyez un équipier lever le doute à la radio (canal Incendie). Sans vérification dans le délai (5 minutes, réglable), l'évacuation part seule. Un petit feu s'éteint à l'extincteur ; un feu développé demande l'évacuation et les pompiers. Certains feux ne se voient qu'aux caméras : bouton « Alarme incendie » sur l'image. Réarmer sans vérifier fait sonner de nouveau si la cause est toujours là. Lieux, éléments, équipiers et délais : `DETECTION`, `MODELES_DET`, `POSTES_INC` et `INCENDIE` dans `js/config.js`. Installation et délais fictifs.
 - En fin de service, un compte rendu donne les délais, la conformité et la main courante.
 - Vous pouvez tout dire au clavier, ou au micro en maintenant « Parler » ou la barre Espace (Chrome ou Edge) : « Nathan pour le PC », « Votre position ? », « Répétez », « Passez sur le canal Secours », « Prenez le poste des Vikings », « Accompagnez la victime à l'infirmerie ».
 
@@ -45,6 +46,7 @@ Aucune compilation. Le jeu s'ouvre aussi d'un double-clic sur `index.html`, mais
 | `js/scenarios.js` | Interventions de secours et de sécurité, âges, circonstances. Une ligne `M(…)` par incident, faciles à ajouter |
 | `js/moteur.js` | Règles, déplacements, procédure radio, évaluation |
 | `js/moyens.js` | Golfette, ambulance, équipe médicale |
+| `js/incendie.js` | Détection, levée de doute, évacuation, onglet et carte incendie |
 | `js/evenements.js` | Météo, défibrillateurs, repères, événements majeurs |
 | `js/realisme.js` | Prise de poste, radio, bilans évolutifs, équipe, régie, appelants |
 | `js/majeur.js` | Événement majeur : tri, renforts, évacuations |

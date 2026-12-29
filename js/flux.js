@@ -18,6 +18,7 @@ const Flux = {
   spec(k) {
     const R = S.reps.filter(r => r.k === k), en = R.find(r => S.t >= r.t && S.t < r.t + r.d), pr = R.find(r => r.t > S.t), r = en || pr, der = [...R].reverse().find(r => S.t >= r.t + r.d && S.t < r.t + r.d + 420), cap = PLACES[k] || 2000, a = Cam.affluence(k); if (!r && !der) return { cap, in: 0, et: 'Plus de séance aujourd’hui', p: 0, a };
     const q = r ? this.dem(r) : 0, C = r && Releves.cam(r), m = r ? (r.t - S.t) / 60 : 0, pris = (C ? C.pers / cap : 0) * Math.max(0, Math.min(1, (24 - m) / 20)), inn = Math.round(cap * (der && !(m < 24 && r) ? a.pub / .95 : pris) / 5) * 5, plein = r && C.ferme && m < 5.5, ref = r && q > 1 && m < 14 ? Math.round(cap * (q - 1) * Math.min(1, (14 - m) / 14) * (1 - this.ferme(k)) * (en ? Math.max(0, 1 + m / 15) : 1) / 5) * 5 : 0;
+    const ev = Inc.part(k); if (ev !== null) return { cap, r, en, m, q, in: Math.round(cap * a.pub / .95 / 5) * 5, p: Math.min(1, a.pub / .95), plein: 0, ref: 0, a, et: ev < 1 ? 'Évacuation en cours' : 'Évacué' };
     return { cap, r, en, m, q, in: inn, p: Math.min(1, inn / cap), plein, ref, a, et: der && !(m < 24 && r) ? 'Sortie du public' : en ? 'Représentation en cours' : m > 24 ? 'Portes fermées, ouverture à ' + heure(r.t - 1440) : plein ? 'Complet' : 'Entrée du public' };
   },
   tic() {
